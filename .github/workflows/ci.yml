@@ -42,11 +42,9 @@ jobs:
                   cache-dir: ${{ runner.temp }}/trivy
             - uses: ./.github/actions/setup-bun
             - run: bun run format:check
-            - name: Generate content and route types
-              run: bun run generate
-            - run: bun run lint
             - name: Typecheck
               run: bun run typecheck
+            - run: bun run lint
             - run: bun run test
             - run: bun run audit
             - name: Dead code and unused dependencies (knip)
