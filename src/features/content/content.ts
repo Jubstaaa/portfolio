@@ -1,5 +1,3 @@
-import { groupBy } from 'lodash-es'
-
 import {
     education,
     type Education,
@@ -88,7 +86,7 @@ export function getExperiencesSorted(): Experience[] {
 export function getSkillsByCategory(): Partial<
     Record<Skill['category'], Skill[]>
 > {
-    return groupBy(skills, 'category')
+    return Object.groupBy(skills, skill => skill.category)
 }
 
 export function getSocialHref(label: string): string {
@@ -100,5 +98,5 @@ export function getSocialHref(label: string): string {
 export function getStacksByCategory(): Partial<
     Record<Stack['category'], Stack[]>
 > {
-    return groupBy(stacks, 'category')
+    return Object.groupBy(stacks, stack => stack.category)
 }

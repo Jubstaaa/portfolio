@@ -18,7 +18,7 @@ const cache = new Map<string, MdxComponent>()
 
 export function Mdx({ code, components }: MdxProps) {
     const Content = getComponent(code)
-    return <Content components={{ ...mdxComponents, ...(components ?? {}) }} />
+    return <Content components={{ ...mdxComponents, ...components }} />
 }
 
 function getComponent(code: string): MdxComponent {

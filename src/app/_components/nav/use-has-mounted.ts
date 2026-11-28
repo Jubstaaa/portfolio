@@ -1,7 +1,6 @@
-import { noop } from 'lodash-es'
 import { useSyncExternalStore } from 'react'
 
-const emptySubscribe = () => noop
+const emptySubscribe = () => () => {}
 const getSnapshot = () => true
 const getServerSnapshot = () => false
 

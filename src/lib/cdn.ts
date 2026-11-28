@@ -1,8 +1,8 @@
 const DEFAULT_CDN_BASE = 'https://ilkerbalcilar.fra1.cdn.digitaloceanspaces.com'
 
-export const CDN_BASE =
-    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-    (process.env.NEXT_PUBLIC_CDN_BASE || DEFAULT_CDN_BASE).replace(/\/+$/, '')
+export const CDN_BASE = (
+    process.env.NEXT_PUBLIC_CDN_BASE || DEFAULT_CDN_BASE
+).replace(/\/+$/, '')
 
 export const CONTENT_IMAGE_PREFIX = '/images/'
 

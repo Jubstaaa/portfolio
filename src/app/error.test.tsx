@@ -1,11 +1,10 @@
 import { expect, test } from 'bun:test'
-import { noop } from 'lodash-es'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import ErrorPage from './error'
 
 function render(error: unknown) {
-    return renderToStaticMarkup(<ErrorPage error={error} retry={noop} />)
+    return renderToStaticMarkup(<ErrorPage error={error} retry={() => {}} />)
 }
 
 test('shows the digest of a server error so it can be matched to the logs', () => {
