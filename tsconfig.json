@@ -16,7 +16,8 @@
         "**/*.tsx",
         ".next/types/**/*.ts",
         ".next/dev/types/**/*.ts",
-        "**/*.mts"
+        "**/*.mts",
+        ".dependency-cruiser.ts"
     ],
     "exclude": ["node_modules"]
 }

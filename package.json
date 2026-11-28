@@ -27,7 +27,7 @@
         "audit": "bun audit --audit-level=high",
         "knip": "knip",
         "jscpd": "jscpd src",
-        "depcruise": "depcruise src velite.config.ts next.config.ts e2e scripts",
+        "depcruise": "depcruise --config .dependency-cruiser.ts src velite.config.ts next.config.ts e2e scripts",
         "optimize:images": "bun scripts/optimize-images.ts",
         "velite": "velite build",
         "velite:watch": "velite build --watch"
@@ -49,7 +49,7 @@
         "zustand": "^5.1.0"
     },
     "devDependencies": {
-        "@jubstaa/config": "^3.3.0",
+        "@jubstaa/config": "^3.5.0",
         "@mswjs/interceptors": "^0.45.12",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.5",
