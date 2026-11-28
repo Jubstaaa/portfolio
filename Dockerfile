@@ -3,8 +3,7 @@
 # ─── deps ────────────────────────────────────────────────────────────────
 # Alpine end to end: bun installs sharp's musl libvips (@img/*-linuxmusl-x64),
 # which is the same flavour the node:alpine runner loads at request time.
-# --ignore-scripts keeps husky's `prepare` from running (no .git in the build
-# context); sharp 0.35 ships prebuilt binaries, so nothing here needs scripts.
+# --ignore-scripts: sharp 0.35 ships prebuilt binaries, so nothing here needs scripts.
 FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app

@@ -1,6 +1,11 @@
 {
     "name": "portfolio",
     "version": "0.1.0",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Jubstaaa/portfolio.git"
+    },
     "private": true,
     "packageManager": "bun@1.4.4",
     "engines": {
@@ -26,8 +31,7 @@
         "depcruise": "depcruise src velite.config.ts next.config.ts e2e scripts",
         "optimize:images": "bun scripts/optimize-images.ts",
         "velite": "velite build",
-        "velite:watch": "velite build --watch",
-        "prepare": "husky"
+        "velite:watch": "velite build --watch"
     },
     "dependencies": {
         "@date-fns/utc": "^2.1.1",
@@ -47,8 +51,6 @@
         "zustand": "^5.1.0"
     },
     "devDependencies": {
-        "@commitlint/cli": "^21.2.4",
-        "@commitlint/config-conventional": "^21.2.4",
         "@jubstaa/config": "^1.6.0",
         "@mswjs/interceptors": "^0.45.12",
         "@tailwindcss/postcss": "^4.3.5",
@@ -65,10 +67,8 @@
         "eslint-plugin-jsx-a11y": "^6.10.2",
         "hast-util-heading-rank": "^3.0.0",
         "hast-util-shift-heading": "^4.0.0",
-        "husky": "^9.1.7",
         "jscpd": "^5.4.3",
         "knip": "^6.46.1",
-        "lint-staged": "^17.6.1",
         "msw": "^3.0.7",
         "p-retry": "^9.0.0",
         "prettier": "^3.10.1",
@@ -82,15 +82,6 @@
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "unist-util-visit": "^5.2.0",
         "velite": "^0.4.0"
-    },
-    "lint-staged": {
-        "*.{ts,tsx,js,jsx,mjs,cjs}": [
-            "eslint --fix",
-            "prettier --write"
-        ],
-        "*.{json,md,mdx,css,yml,yaml}": [
-            "prettier --write"
-        ]
     },
     "trustedDependencies": [
         "unrs-resolver"
