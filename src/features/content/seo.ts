@@ -8,8 +8,6 @@ import type {
     WithContext,
 } from 'schema-dts'
 
-import { pickBy } from 'lodash-es'
-
 import { cdnUrl } from '@/lib/cdn'
 
 import { type Post, type Project, site } from './content'
@@ -79,15 +77,14 @@ export function buildMetadata(input: BuildMetadataInput): Metadata {
             ? {
                   ...base,
                   type: 'article',
-                  ...pickBy(
-                      {
+                  ...Object.fromEntries(
+                      Object.entries({
                           authors: input.authors,
                           modifiedTime: input.modifiedTime,
                           publishedTime: input.publishedTime,
                           section: input.section,
                           tags: input.tags,
-                      },
-                      value => value !== undefined
+                      }).filter(([, value]) => value !== undefined)
                   ),
               }
             : { ...base, type: 'website' }

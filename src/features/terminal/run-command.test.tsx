@@ -13,7 +13,7 @@ const ctx: CommandContext = {
 
 function textOf(result: ReturnType<typeof runCommand>): string {
     if (result.kind !== 'entry') throw new Error(`no output: ${result.kind}`)
-    return renderToStaticMarkup(result.output).replace(/<[^>]+>/g, '')
+    return renderToStaticMarkup(result.output).replaceAll(/<[^>]+>/g, '')
 }
 
 describe('runCommand', () => {
