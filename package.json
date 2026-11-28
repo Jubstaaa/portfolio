@@ -16,7 +16,7 @@
         "dev": "velite build && next dev",
         "build": "velite build && next build",
         "start": "next start",
-        "lint": "eslint",
+        "lint": "bun run generate && eslint",
         "lint:fix": "eslint --fix",
         "generate": "velite build && next typegen",
         "typecheck": "bun run generate && tsc --noEmit",
