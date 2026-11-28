@@ -46,7 +46,7 @@ jobs:
               run: bun run generate
             - run: bun run lint
             - name: Typecheck
-              run: bun run tsc
+              run: bun run typecheck
             - run: bun run test
             - run: bun run audit
             - name: Dead code and unused dependencies (knip)

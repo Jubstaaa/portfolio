@@ -2,7 +2,7 @@
 
 Personal site + MDX blog. Next.js 16 · React 19 · TypeScript 7 · Tailwind CSS 4 · velite · Shiki. Self-hosted: Docker → GHCR → DigitalOcean droplet behind Caddy.
 
-## Quickstart
+## Getting started
 
 Requires Bun (version pinned in `package.json` → `packageManager`) and network access to the Spaces CDN: the build reads every content image's dimensions from it.
 
@@ -17,7 +17,7 @@ Content changes during dev:
 bun run velite:watch # in a second terminal
 ```
 
-## Environment
+### Environment
 
 | Variable               | When       | Required | Purpose                                                                                                                                                                            |
 | ---------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,7 +27,9 @@ bun run velite:watch # in a second terminal
 
 Locally they go in `.env.local` (see `.env.example`); on the droplet in `/opt/portfolio/.env`.
 
-## Scripts
+## Development
+
+### Scripts
 
 | Command                               | What it does                                                                      |
 | ------------------------------------- | --------------------------------------------------------------------------------- |
@@ -73,7 +75,7 @@ The image must be on the CDN before you build — the build fetches it to read i
 - Motion: CSS-only transitions. No JS animation libraries.
 - `prefers-reduced-motion: reduce` zeros the duration tokens globally — single source of truth.
 
-## Deploy
+## Deployment
 
 `.github/workflows/ci.yml` runs on every PR, and deploy reuses its `image` job; `.github/workflows/deploy.yml` runs on `main` and on manual dispatch. Shared setup is the `.github/actions/setup-bun` composite action; the deploy itself uses [Jubstaaa/deploy-actions](https://github.com/Jubstaaa/deploy-actions) (`ssh` with a pinned host key, `compose` for the health-gated release), shared with the other apps on the droplet.
 
