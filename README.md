@@ -7,7 +7,7 @@ Personal site + MDX blog. Next.js 16 · React 19 · TypeScript 7 · Tailwind CSS
 Requires Bun (version pinned in `package.json` → `packageManager`) and network access to the Spaces CDN: the build reads every content image's dimensions from it.
 
 ```bash
-bun install          # also installs the husky hooks (commitlint, lint-staged)
+bun install
 bun dev              # http://localhost:3000 — builds content first
 ```
 
@@ -77,7 +77,7 @@ The image must be on the CDN before you build — the build fetches it to read i
 
 `.github/workflows/ci.yml` runs on every PR, and deploy reuses its `image` job; `.github/workflows/deploy.yml` runs on `main` and on manual dispatch. Shared setup is the `.github/actions/setup-bun` composite action; the deploy itself uses [Jubstaaa/deploy-actions](https://github.com/Jubstaaa/deploy-actions) (`ssh` with a pinned host key, `compose` for the health-gated release), shared with the other apps on the droplet.
 
-1. **check** — Trivy (lockfile, Dockerfile, secrets), format, lint, typecheck, tests, dependency audit, knip, jscpd, dependency-cruiser and actionlint. New advisories between pushes come from Dependabot alerts, not a scheduled run.
+1. **check** — Trivy (lockfile, Dockerfile, secrets), format, lint, typecheck, tests, dependency audit, knip, jscpd, dependency-cruiser and actionlint. New advisories between pushes come from GitHub's Dependabot alerts, which Renovate reads, not a scheduled run.
 2. **image** — builds the Docker image (`output: 'standalone'`, Node 26 LTS runner), runs it with the production constraints, runs `bun run test:smoke` against it, and on `main` pushes exactly that image as `ghcr.io/jubstaaa/portfolio:<commit-sha>`. The `protect-main` ruleset only merges branches that are up to date with `main` and passed both jobs, so on `main` the deploy runs `image` alone and does not repeat `check`.
 3. **deploy** (`main` only, `Production` environment) — copies `docker-compose.yml` to `/opt/portfolio`, then `docker compose up --wait` with `IMAGE_TAG=<sha>`. If the container is not healthy within 120 s it rolls back to the previously running tag and fails the job. `/opt/portfolio/release.env` records the current and previous tags, and `:latest` moves to the released SHA, so it always means "what production runs".
 
@@ -101,8 +101,12 @@ Find good SHAs in `/opt/portfolio/release.env` (`PREVIOUS_TAG`), `git log --firs
 
 ### Dependency updates
 
-Dependabot opens weekly PRs. Patch and minor updates of npm packages merge themselves once the required checks (`check`, `image`) pass. Majors, GitHub Actions and the Docker base image all wait for review, patch releases included. GitHub does not start workflows from a merge made with `GITHUB_TOKEN`, so the auto-merge workflow dispatches `deploy.yml` itself after merging. A Dependabot branch that fell behind `main` gets an `@dependabot rebase` comment instead, which re-runs the checks.
+Renovate opens weekly PRs (Monday nights, rules shared from `Jubstaaa/configs`). Patch and minor updates of npm packages merge themselves, through GitHub's auto-merge, once the required checks (`check`, `image`) pass. Majors, GitHub Actions and the Docker base image all wait for review, patch releases included. Renovate rebases a branch that fell behind `main` itself, which re-runs the checks.
 
 ### Monitoring
 
 Nothing in this repo monitors the site — the environment already does: UptimeRobot (uptime and alerts), Beszel (host and container metrics), and the container healthcheck that every deploy waits on. The shared inventory of what runs on the droplet lives outside the repo (`~/.claude/specs/infra/`).
+
+## License
+
+MIT
