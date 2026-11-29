@@ -1,10 +1,13 @@
-import { UTCDate } from '@date-fns/utc'
-import { format, isMatch, parse } from 'date-fns'
+const YEAR_MONTH = /^\d{4}-(?:0[1-9]|1[0-2])$/
 
-const YEAR_MONTH = 'yyyy-MM'
+const monthFormat = new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    timeZone: 'UTC',
+    year: 'numeric',
+})
 
 export function formatDate(iso: string): string {
-    return format(new UTCDate(iso), 'yyyy-MM-dd')
+    return new Date(iso).toISOString().slice(0, 10)
 }
 
 export function formatMonth(value: string | undefined): string {
@@ -12,13 +15,9 @@ export function formatMonth(value: string | undefined): string {
     if (!isYearMonth(value)) {
         throw new RangeError(`expected YYYY-MM, got "${value}"`)
     }
-    const month = parse(value, YEAR_MONTH, new UTCDate(0))
-    return format(month, 'MMM yyyy').toLowerCase()
+    return monthFormat.format(new Date(`${value}-01T00:00:00Z`)).toLowerCase()
 }
 
 export function isYearMonth(value: string): boolean {
-    return (
-        isMatch(value, YEAR_MONTH) &&
-        format(parse(value, YEAR_MONTH, new UTCDate(0)), YEAR_MONTH) === value
-    )
+    return YEAR_MONTH.test(value)
 }
