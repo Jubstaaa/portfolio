@@ -178,7 +178,7 @@ export const commands: Record<string, TerminalCommand> = {
     'ls': {
         description: 'list pages',
         run: args => {
-            const showAll = /(^|\s)-\w*a/.test(args)
+            const showAll = /(?:^|\s)-\w*a/.test(args)
             return (
                 <>
                     {showAll ? (
