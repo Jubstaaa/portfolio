@@ -4,13 +4,14 @@ import type { Completion, ParsedCommand } from './terminal-parser.types'
 
 import { HIDDEN_FILES } from './terminal-output.constants'
 
-/* eslint-disable perfectionist/sort-maps */
-const PAGES = new Map<string, string>([
+const ROOT_ALIASES: readonly (readonly [string, string])[] = [
     ['~', '/'],
     ['home', '/'],
+]
+const PAGES = new Map<string, string>([
+    ...ROOT_ALIASES,
     ...site.nav.map(item => [item.label, item.href] as const),
 ])
-/* eslint-enable perfectionist/sort-maps */
 
 export const PAGE_TARGETS = [...PAGES.keys()]
 

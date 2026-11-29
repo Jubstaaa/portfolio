@@ -22,7 +22,7 @@ export function OgCard({ coverUrl, cta, eyebrow, path, title }: OgCardProps) {
                 width: '100%',
             }}>
             {coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                // eslint-disable-next-line @next/next/no-img-element -- Satori renders a plain img; next/image is unavailable in ImageResponse
                 <img
                     alt=""
                     height={630}
