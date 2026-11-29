@@ -1,4 +1,4 @@
-import type { Completion } from './terminal-parser.types'
+import type { Completion } from './terminal-parser'
 
 import { getCompletions } from './terminal-parser'
 

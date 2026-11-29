@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { navLabel } from '@/features/content/site'
 
-import { isActive } from './nav.utils'
+import { isActive } from './nav-item'
 
 describe('isActive', () => {
     test('home is active only on the home page', () => {

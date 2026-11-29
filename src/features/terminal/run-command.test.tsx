@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import type { CommandContext, TerminalCommand } from './commands.types'
+import type { CommandContext, TerminalCommand } from './command-helpers'
 
 import { runCommand } from './run-command'
 
