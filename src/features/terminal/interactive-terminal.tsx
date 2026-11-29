@@ -9,6 +9,7 @@ import { TerminalLine } from '@/components/terminal-block/terminal-line'
 import { cn } from '@/lib/utils'
 
 import { useTerminalSession } from './terminal-session'
+import { useTerminalFocus } from './use-terminal-focus'
 import { useTerminalInput } from './use-terminal-input'
 import { useTerminalIntro } from './use-terminal-intro'
 
@@ -43,29 +44,7 @@ export function InteractiveTerminal({
         skipIntro,
     })
 
-    useEffect(() => {
-        if (window.matchMedia('(pointer: fine)').matches) {
-            inputRef.current?.focus({ preventScroll: true })
-        }
-
-        const handleDocumentClick = (event: MouseEvent) => {
-            skipIntro()
-            if (window.getSelection()?.toString()) return
-            if (!(event.target instanceof HTMLElement)) return
-            if (!event.target.closest('#main')) return
-            if (
-                event.target.closest(
-                    "a, button, input, textarea, select, [role='button']"
-                )
-            )
-                return
-            inputRef.current?.focus({ preventScroll: true })
-        }
-        document.addEventListener('click', handleDocumentClick)
-        return () => {
-            document.removeEventListener('click', handleDocumentClick)
-        }
-    }, [skipIntro])
+    useTerminalFocus(inputRef, skipIntro)
 
     useEffect(() => {
         if (entries.length === 0) return
