@@ -1,4 +1,10 @@
-const config = {
+import type { IConfiguration } from 'dependency-cruiser'
+
+type BuiltInModules = NonNullable<
+    NonNullable<IConfiguration['options']>['builtInModules']
+>
+
+const config: IConfiguration = {
     forbidden: [
         {
             comment:
@@ -200,9 +206,8 @@ const config = {
                 'undici',
                 'ws',
             ],
-        },
+        } as BuiltInModules,
 
-        // globalThis.process.getBuiltinModule as imports.
         detectProcessBuiltinModuleCalls: true,
 
         doNotFollow: {
