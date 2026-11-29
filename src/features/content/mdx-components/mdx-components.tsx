@@ -1,24 +1,10 @@
 import { Anchor } from './anchor'
-import { Blockquote } from './blockquote'
-import { Em } from './emphasis'
-import { makeHeading } from './heading'
-import { Hr } from './horizontal-rule'
+import { Note, Warn } from './callout'
+import { CodeBlock } from './code-block'
 import { Img } from './image'
-import { InlineCode } from './inline-code'
-import { Li } from './list-item'
-import { Note } from './note'
-import { Ol } from './ordered-list'
-import { P } from './paragraph'
-import { Pre } from './pre'
-import { Strong } from './strong'
-import { Table } from './table'
-import { Tbody } from './table-body'
-import { Td } from './table-cell'
-import { Thead } from './table-head'
-import { Th } from './table-header-cell'
-import { Tr } from './table-row'
-import { Ul } from './unordered-list'
-import { Warn } from './warn'
+import { Li, Ol, Ul } from './list'
+import { Table, Tbody, Td, Th, Thead, Tr } from './table'
+import { Blockquote, Em, Hr, InlineCode, makeHeading, P, Strong } from './text'
 
 const H2 = makeHeading('h2')
 const H3 = makeHeading('h3')
@@ -42,7 +28,7 @@ export const mdxComponents = {
     Note,
     ol: Ol,
     p: P,
-    pre: Pre,
+    pre: CodeBlock,
     strong: Strong,
     table: Table,
     tbody: Tbody,

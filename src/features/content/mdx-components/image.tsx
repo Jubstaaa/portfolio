@@ -1,3 +1,5 @@
+import type { ImgHTMLAttributes } from 'react'
+
 import Image from 'next/image'
 
 import {
@@ -8,7 +10,9 @@ import {
 import { cdnUrl } from '@/lib/cdn'
 import { cn } from '@/lib/utils'
 
-import type { ImgProps } from './image.types'
+export type ImgProps = ImgHTMLAttributes<HTMLImageElement> & {
+    'data-priority'?: string
+}
 
 export function Img({
     alt = '',
