@@ -21,7 +21,7 @@
         "lint:fix": "eslint --fix",
         "generate": "velite build && next typegen",
         "typecheck": "bun run generate && tsc --noEmit",
-        "test": "bun test",
+        "test": "bun test --isolate",
         "test:smoke": "bun test ./e2e/site.smoke.ts",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
