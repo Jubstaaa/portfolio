@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { CommandContext, TerminalCommand } from './commands.types'
+import type { CommandContext, TerminalCommand } from './command-helpers'
 
 import { commands } from './commands'
 import { parseCommand } from './terminal-parser'

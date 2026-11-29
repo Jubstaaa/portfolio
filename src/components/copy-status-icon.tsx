@@ -1,6 +1,6 @@
 import { Check, Copy, X } from 'lucide-react'
 
-import type { CopyStatus } from '@/hooks/use-copy-to-clipboard.types'
+import type { CopyStatus } from '@/lib/use-copy-to-clipboard'
 
 interface CopyStatusIconProps {
     status: CopyStatus

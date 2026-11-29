@@ -3,7 +3,10 @@ import Link from 'next/link'
 import { navLabel } from '@/features/content/site'
 import { cn } from '@/lib/utils'
 
-import { isActive } from './nav.utils'
+export function isActive(pathname: string, href: string): boolean {
+    if (href === '/') return pathname === '/'
+    return pathname === href || pathname.startsWith(`${href}/`)
+}
 
 const NAV_ITEM_VARIANT = {
     desktop: {

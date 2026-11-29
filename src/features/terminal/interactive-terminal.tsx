@@ -8,16 +8,8 @@ import { TerminalCaret } from '@/components/terminal-block/terminal-caret'
 import { TerminalLine } from '@/components/terminal-block/terminal-line'
 import { cn } from '@/lib/utils'
 
-import { runCommand } from './run-command'
-import {
-    appendEntry,
-    clearTerminal,
-    getSessionState,
-    pushHistory,
-    useTerminalSession,
-} from './terminal-session'
-import { useCommandHistory } from './use-command-history'
-import { useTabCompletion } from './use-tab-completion'
+import { useTerminalSession } from './terminal-session'
+import { useTerminalInput } from './use-terminal-input'
 import { useTerminalIntro } from './use-terminal-intro'
 
 interface InteractiveTerminalProps {
@@ -32,82 +24,24 @@ export function InteractiveTerminal({
     const router = useRouter()
 
     const [queryClient] = useState(() => new QueryClient())
-    const { cleared, entries, history } = useTerminalSession()
+    const { cleared, entries } = useTerminalSession()
 
-    const [input, setInput] = useState('')
     const [glitching, setGlitching] = useState(false)
     const [focused, setFocused] = useState(false)
 
     const inputRef = useRef<HTMLInputElement>(null)
 
-    const { handleArrowDown, handleArrowUp, resetHistoryNavigation } =
-        useCommandHistory({
-            history,
-            input,
-            setInput,
-        })
-
-    const execute = (raw: string) => {
-        resetHistoryNavigation()
-
-        const result = runCommand(raw, {
-            getHistory: () => [...getSessionState().history],
-            glitch: () => {
-                setGlitching(true)
-            },
-            navigate: href => {
-                router.push(href)
-            },
-        })
-        if (result.kind === 'empty') {
-            appendEntry('', null)
-            return
-        }
-
-        pushHistory(result.command)
-        if (result.kind === 'clear') {
-            clearTerminal()
-            return
-        }
-        appendEntry(result.command, result.output)
-    }
-
     const { playing: introPlaying, skipIntro } = useTerminalIntro()
 
-    const { complete, resetCompletion } = useTabCompletion({
-        appendEntry,
-        input,
-        setInput,
+    const { handleChange, handleKeyDown, input } = useTerminalInput({
+        glitch: () => {
+            setGlitching(true)
+        },
+        navigate: href => {
+            router.push(href)
+        },
+        skipIntro,
     })
-
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-        skipIntro()
-        if (event.nativeEvent.isComposing) return
-
-        if (event.key === 'Enter') {
-            event.preventDefault()
-            resetCompletion()
-            execute(input)
-            setInput('')
-            return
-        }
-
-        if (event.key === 'Tab' && !event.shiftKey) {
-            if (complete()) {
-                event.preventDefault()
-            }
-            return
-        }
-
-        if (event.key === 'ArrowUp') {
-            if (handleArrowUp(event)) resetCompletion()
-            return
-        }
-
-        if (event.key === 'ArrowDown') {
-            if (handleArrowDown(event)) resetCompletion()
-        }
-    }
 
     useEffect(() => {
         if (window.matchMedia('(pointer: fine)').matches) {
@@ -185,10 +119,7 @@ export function InteractiveTerminal({
                             setFocused(false)
                         }}
                         onChange={event => {
-                            resetCompletion()
-
-                            resetHistoryNavigation()
-                            setInput(event.target.value)
+                            handleChange(event.target.value)
                         }}
                         onFocus={() => {
                             setFocused(true)
