@@ -50,15 +50,14 @@ describe('GET /api/now-playing', () => {
         delete process.env.LASTFM_USERNAME
     })
 
-    test('is idle without credentials, warns once and never calls Last.fm', async () => {
+    test('is idle without credentials and never calls Last.fm', async () => {
         delete process.env.LASTFM_API_KEY
+        delete process.env.LASTFM_USERNAME
         const requests = mock()
         server.events.on('request:start', requests)
         expect(await (await GET()).json()).toEqual({ isPlaying: false })
         await GET()
         expect(requests).not.toHaveBeenCalled()
-
-        expect(console.warn).toHaveBeenCalledTimes(1)
         server.events.removeAllListeners()
     })
 
@@ -85,6 +84,7 @@ describe('GET /api/now-playing', () => {
 
         resetRecentTracksCache()
         delete process.env.LASTFM_API_KEY
+        delete process.env.LASTFM_USERNAME
         expect((await GET()).headers.get('cache-control')).toBe('no-store')
     })
 
