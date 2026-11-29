@@ -4,6 +4,7 @@
 # Alpine end to end: bun installs sharp's musl libvips (@img/*-linuxmusl-x64),
 # which is the same flavour the node:alpine runner loads at request time.
 # --ignore-scripts: sharp 0.35 ships prebuilt binaries, so nothing here needs scripts.
+# hadolint ignore=DL3057
 FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
@@ -17,6 +18,7 @@ RUN bun install --frozen-lockfile --ignore-scripts
 # inlined into the prerendered HTML and compiled into the optimizer's remote
 # allow-list. Left empty, src/lib/cdn.ts falls back to the production bucket; CI
 # refuses an empty value so a misconfigured repository variable cannot slip by.
+# hadolint ignore=DL3057
 FROM deps AS build
 COPY . .
 ARG NEXT_PUBLIC_CDN_BASE
@@ -53,5 +55,8 @@ RUN mkdir -p /app/.next/cache/images \
 
 USER nextjs
 EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --start-interval=2s --retries=3 \
+    CMD ["wget", "-q", "-O", "/dev/null", "-T", "3", "http://127.0.0.1:3000/"]
 
 CMD ["node", "server.js"]
