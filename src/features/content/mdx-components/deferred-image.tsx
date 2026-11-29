@@ -1,4 +1,4 @@
-import type { ImgProps } from './image.types'
+import type { ImgProps } from './image'
 
 import { Img } from './image'
 
