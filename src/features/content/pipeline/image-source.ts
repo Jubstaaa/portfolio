@@ -1,27 +1,28 @@
-import pRetry, { AbortError } from 'p-retry'
+import { readFile } from 'node:fs/promises'
+import { join, relative, resolve } from 'node:path'
 
-import { CDN_BASE } from '@/lib/cdn'
+export const CONTENT_IMAGE_PREFIX = '/images/'
 
-const FETCH_TIMEOUT_MS = 15_000
+export const PUBLIC_DIR = resolve(process.cwd(), 'public')
 
-const RETRYABLE_STATUS = new Set([408, 429])
-
-export async function readImageBytes(src: string): Promise<Buffer> {
-    const url = `${CDN_BASE}${src}`
-    return pRetry(
-        async () => {
-            const res = await fetch(url, {
-                signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-            })
-            if (res.ok) return Buffer.from(await res.arrayBuffer())
-            const error = new Error(
-                `image fetch failed: ${url} → HTTP ${res.status}`
-            )
-
-            throw RETRYABLE_STATUS.has(res.status) || res.status >= 500
-                ? error
-                : new AbortError(error)
-        },
-        { minTimeout: 200, retries: 2 }
-    )
+export async function readImageBytes(
+    src: string,
+    root: string = PUBLIC_DIR
+): Promise<Buffer> {
+    const file = resolve(join(root, src))
+    if (
+        !src.startsWith(CONTENT_IMAGE_PREFIX) ||
+        relative(join(root, CONTENT_IMAGE_PREFIX), file).startsWith('..')
+    ) {
+        throw new Error(
+            `${src}: content images live under ${CONTENT_IMAGE_PREFIX}`
+        )
+    }
+    try {
+        return await readFile(file)
+    } catch (cause) {
+        throw new Error(`image not found: ${src} (expected at ${file})`, {
+            cause,
+        })
+    }
 }

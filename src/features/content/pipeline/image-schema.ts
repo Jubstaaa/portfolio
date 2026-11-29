@@ -1,8 +1,7 @@
 import { s, z } from 'velite'
 
-import { CONTENT_IMAGE_PREFIX } from '@/lib/cdn'
-
 import { readImageDimensions } from './image-dimensions'
+import { CONTENT_IMAGE_PREFIX } from './image-source'
 
 export const imageSchema = s
     .object({
@@ -13,7 +12,7 @@ export const imageSchema = s
         if (!data.src.startsWith(CONTENT_IMAGE_PREFIX)) {
             ctx.addIssue({
                 code: 'custom',
-                message: `${data.src}: content images live on the CDN under ${CONTENT_IMAGE_PREFIX}`,
+                message: `${data.src}: content images live under ${CONTENT_IMAGE_PREFIX}`,
                 path: ['src'],
             })
             return z.NEVER

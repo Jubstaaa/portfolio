@@ -69,7 +69,6 @@
         "jscpd": "^5.4.3",
         "knip": "^6.46.1",
         "msw": "^3.0.7",
-        "p-retry": "^9.0.0",
         "prettier": "^3.10.1",
         "prettier-plugin-tailwindcss": "^0.8.1",
         "rehype-pretty-code": "^0.14.6",

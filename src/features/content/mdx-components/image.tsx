@@ -7,7 +7,6 @@ import {
     CONTENT_IMAGE_SIZES,
     LCP_IMAGE_PROPS,
 } from '@/features/content/content-image.constants'
-import { cdnUrl } from '@/lib/cdn'
 import { cn } from '@/lib/utils'
 
 export type ImgProps = ImgHTMLAttributes<HTMLImageElement> & {
@@ -23,7 +22,6 @@ export function Img({
     width,
 }: ImgProps) {
     if (typeof src !== 'string') return null
-    const resolvedSrc = cdnUrl(src)
 
     const priorityProps = dataPriority === 'true' ? LCP_IMAGE_PROPS : {}
     const w = Number(width) || undefined
@@ -45,7 +43,7 @@ export function Img({
         <Image
             alt={alt}
             height={h}
-            src={resolvedSrc}
+            src={src}
             width={w}
             {...priorityProps}
             className={cn(sharedClassName, 'h-auto')}

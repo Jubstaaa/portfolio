@@ -1,32 +1,25 @@
 import { expect, test } from 'bun:test'
-import { http, HttpResponse } from 'msw'
 import sharp from 'sharp'
 
-import { CDN_BASE } from '@/lib/cdn'
-import { setupMockServer } from '@/test-utils/mock-server'
-
 import { imageSchema } from './image-schema'
+import { PUBLIC_DIR, readImageBytes } from './image-source'
 
-const server = setupMockServer()
+const COVER = '/images/projects/bishy/cover.webp'
 
-test('stamps the intrinsic size on a CDN image', async () => {
-    const png = await sharp({
-        create: { background: '#000', channels: 3, height: 2, width: 3 },
+test('stamps the intrinsic size on a content image', async () => {
+    const { height, width } = await sharp(
+        await readImageBytes(COVER, PUBLIC_DIR)
+    ).metadata()
+    expect(await imageSchema.parseAsync({ alt: 'a', src: COVER })).toEqual({
+        alt: 'a',
+        height,
+        src: COVER,
+        width,
     })
-        .png()
-        .toBuffer()
-    server.use(
-        http.get(`${CDN_BASE}/images/a.png`, () =>
-            HttpResponse.arrayBuffer(new Uint8Array(png).buffer)
-        )
-    )
-    expect(
-        await imageSchema.parseAsync({ alt: 'a', src: '/images/a.png' })
-    ).toEqual({ alt: 'a', height: 2, src: '/images/a.png', width: 3 })
 })
 
 test.each(['https://example.com/a.png', 'a.png', '/other/a.png'])(
-    'rejects %p, which is not on the CDN',
+    'rejects %p, which is not a content image',
     async src => {
         expect(
             await imageSchema.safeParseAsync({ alt: 'a', src })
