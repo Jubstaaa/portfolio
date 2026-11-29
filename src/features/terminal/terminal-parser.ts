@@ -1,8 +1,16 @@
 import { site } from '@/features/content/content'
 
-import type { Completion, ParsedCommand } from './terminal-parser.types'
-
 import { HIDDEN_FILES } from './terminal-output.constants'
+
+export interface Completion {
+    build: (match: string) => string
+    matches: string[]
+}
+
+export interface ParsedCommand {
+    args: string
+    name: string
+}
 
 const ROOT_ALIASES: readonly (readonly [string, string])[] = [
     ['~', '/'],

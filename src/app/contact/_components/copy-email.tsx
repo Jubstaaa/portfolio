@@ -1,9 +1,9 @@
 'use client'
 
-import type { CopyStatus } from '@/hooks/use-copy-to-clipboard.types'
+import type { CopyStatus } from '@/lib/use-copy-to-clipboard'
 
 import { CopyStatusIcon } from '@/components/copy-status-icon'
-import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
+import { useCopyToClipboard } from '@/lib/use-copy-to-clipboard'
 import { cn, LINK_CLASS } from '@/lib/utils'
 
 interface CopyEmailProps {
