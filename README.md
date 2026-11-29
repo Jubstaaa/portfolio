@@ -4,7 +4,7 @@ Personal site + MDX blog. Next.js 16 · React 19 · TypeScript 7 · Tailwind CSS
 
 ## Getting started
 
-Requires Bun (version pinned in `package.json` → `packageManager`) and network access to the Spaces CDN: the build reads every content image's dimensions from it.
+Requires Bun (version pinned in `package.json` → `packageManager`). The build needs no network.
 
 ```bash
 bun install
@@ -19,11 +19,10 @@ bun run velite:watch # in a second terminal
 
 ### Environment
 
-| Variable               | When       | Required | Purpose                                                                                                                                                                            |
-| ---------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LASTFM_API_KEY`       | runtime    | no       | Last.fm API key for `/api/now-playing`. Unset, the widget always reports idle and startup logs a warning; set only one of the pair and startup fails.                              |
-| `LASTFM_USERNAME`      | runtime    | no       | Last.fm user whose current track is shown.                                                                                                                                         |
-| `NEXT_PUBLIC_CDN_BASE` | build time | no       | Overrides the Spaces CDN base (default in `src/lib/cdn.ts`). Inlined into the HTML and compiled into the image allow-list and CSP, so changing it needs a rebuild. CI requires it. |
+| Variable          | When    | Required | Purpose                                                                                                                                               |
+| ----------------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LASTFM_API_KEY`  | runtime | no       | Last.fm API key for `/api/now-playing`. Unset, the widget always reports idle and startup logs a warning; set only one of the pair and startup fails. |
+| `LASTFM_USERNAME` | runtime | no       | Last.fm user whose current track is shown.                                                                                                            |
 
 Locally they go in `.env.local` (see `.env.example`); on the droplet in `/opt/portfolio/.env`.
 
@@ -31,23 +30,23 @@ Locally they go in `.env.local` (see `.env.example`); on the droplet in `/opt/po
 
 ### Scripts
 
-| Command                               | What it does                                                                      |
-| ------------------------------------- | --------------------------------------------------------------------------------- |
-| `bun dev`                             | velite + `next dev`                                                               |
-| `bun run build`                       | velite + `next build`                                                             |
-| `bun start`                           | `next start` (local only — production runs `server.js`)                           |
-| `bun run generate`                    | velite + `next typegen`                                                           |
-| `bun run typecheck`                   | `generate` + `tsc --noEmit`                                                       |
-| `bun run test`                        | `bun test`                                                                        |
-| `bun run audit`                       | `bun audit --audit-level=high`                                                    |
-| `bun run knip`                        | unused files, exports and dependencies                                            |
-| `bun run jscpd`                       | duplication in `src/` (fails above 1 %)                                           |
-| `bun run depcruise`                   | module graph: no cycles, orphans or dev deps in `src/`                            |
-| `bun run lint` / `lint:fix`           | ESLint                                                                            |
-| `bun run format` / `format:check`     | Prettier                                                                          |
-| `bun run velite` / `velite:watch`     | build / watch the content pipeline                                                |
-| `bun run optimize:images <src> <out>` | webp q78, ≤2000px long edge copies into `<out>` — run before uploading to the CDN |
-| `bun run test:smoke`                  | smoke test against `SMOKE_BASE_URL` (CI: the candidate image)                     |
+| Command                               | What it does                                                                                  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `bun dev`                             | velite + `next dev`                                                                           |
+| `bun run build`                       | velite + `next build`                                                                         |
+| `bun start`                           | `next start` (local only — production runs `server.js`)                                       |
+| `bun run generate`                    | velite + `next typegen`                                                                       |
+| `bun run typecheck`                   | `generate` + `tsc --noEmit`                                                                   |
+| `bun run test`                        | `bun test`                                                                                    |
+| `bun run audit`                       | `bun audit --audit-level=high`                                                                |
+| `bun run knip`                        | unused files, exports and dependencies                                                        |
+| `bun run jscpd`                       | duplication in `src/` (fails above 1 %)                                                       |
+| `bun run depcruise`                   | module graph: no cycles, orphans or dev deps in `src/`                                        |
+| `bun run lint` / `lint:fix`           | ESLint                                                                                        |
+| `bun run format` / `format:check`     | Prettier                                                                                      |
+| `bun run velite` / `velite:watch`     | build / watch the content pipeline                                                            |
+| `bun run optimize:images <src> <out>` | webp q78, ≤2000px long edge copies into `<out>` — run before adding images to `public/images` |
+| `bun run test:smoke`                  | smoke test against `SMOKE_BASE_URL` (CI: the candidate image)                                 |
 
 ## Content authoring
 
@@ -60,13 +59,13 @@ All content is Zod-validated at build time by [`velite.config.ts`](./velite.conf
 
 ### Images
 
-Content images live only in the DigitalOcean Spaces bucket, never in the repo.
+Content images live in `public/images/`, in git, and ship with the app.
 
 1. `bun run optimize:images <source-dir> <output-dir>` — writes webp q78 copies, long edge capped at 2000px, to the output folder; the sources are left untouched.
-2. Upload the output to the bucket under `images/`, preserving the subpath, with public-read access.
+2. Copy the output into `public/images/`, preserving the subpath.
 3. Reference it root-relative: `/images/projects/foo/cover.webp`. Paths outside `/images/` fail the build.
 
-The image must be on the CDN before you build — the build fetches it to read its dimensions and fails if it is missing.
+The build reads each image's dimensions from `public/images` and fails if the file is missing.
 
 ## Design system
 
@@ -87,7 +86,7 @@ After a healthy deploy the job purges the Cloudflare cache (`CF_PURGE_TOKEN`, a 
 
 The container listens on `127.0.0.1:3002`; the shared Caddy in `/opt/proxy` terminates TLS and reverse-proxies `ilkerbalcilar.com` to it.
 
-GitHub configuration: secrets `DO_HOST`, `DO_USER`, `DO_SSH_KEY`, `DO_KNOWN_HOSTS`, `CF_PURGE_TOKEN` (in the `Production` environment); repository variables `NEXT_PUBLIC_CDN_BASE`, `CF_ZONE_ID`.
+GitHub configuration: secrets `DO_HOST`, `DO_USER`, `DO_SSH_KEY`, `DO_KNOWN_HOSTS`, `CF_PURGE_TOKEN` (in the `Production` environment); repository variable `CF_ZONE_ID`.
 
 ### Rollback
 

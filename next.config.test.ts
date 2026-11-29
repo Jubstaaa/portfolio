@@ -1,21 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
 import config from './next.config'
-import { CDN_BASE, CONTENT_IMAGE_PREFIX } from './src/lib/cdn'
 
 describe('image optimizer', () => {
-    const [pattern] = config.images?.remotePatterns ?? []
-
-    test('allows only the CDN that cdnUrl() points at', () => {
-        expect(pattern).toBeDefined()
-        if (!pattern || pattern instanceof URL) return
-        expect(pattern.protocol).toBe('https')
-        expect(pattern.hostname).toBe(new URL(CDN_BASE).hostname)
-    })
-
-    test('refuses query strings, so each image is cached once', () => {
-        if (!pattern || pattern instanceof URL) throw new Error('no pattern')
-        expect(pattern.search).toBe('')
+    test('has no remote hosts: content images ship with the app', () => {
+        expect(config.images?.remotePatterns ?? []).toEqual([])
     })
 
     test('bounds the on-disk cache', () => {
@@ -56,7 +45,7 @@ describe('response headers', () => {
                 ?.value ?? ''
         expect(csp).toContain("frame-ancestors 'none'")
         expect(csp).toContain("object-src 'none'")
-        expect(csp).toContain(CDN_BASE)
+        expect(csp).toContain("img-src 'self' data:")
     })
 
     test.each([
@@ -88,13 +77,8 @@ describe('redirects', () => {
     const find = async (source: string) =>
         (await rules()).find(rule => rule.source === source)
 
-    test('legacy image paths point at the CDN and nowhere else', async () => {
-        const rule = await find(`${CONTENT_IMAGE_PREFIX}:path*`)
-        expect(rule).toBeDefined()
-        expect(rule?.destination).toBe(
-            `${CDN_BASE}${CONTENT_IMAGE_PREFIX}:path*`
-        )
-        expect(rule?.permanent).toBe(true)
+    test('content image paths are served by the app, not redirected', async () => {
+        expect(await find('/images/:path*')).toBeUndefined()
     })
 
     test.each([

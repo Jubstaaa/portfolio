@@ -14,15 +14,10 @@ RUN bun install --frozen-lockfile --ignore-scripts
 # ─── build ───────────────────────────────────────────────────────────────
 # Turbopack (`next build`) — it traces standalone's runtime deps correctly.
 # The canonical site URL lives in content/site.json and the only secrets (Last.fm)
-# are read at request time, so the CDN base is the single build-time input: it is
-# inlined into the prerendered HTML and compiled into the optimizer's remote
-# allow-list. Left empty, src/lib/cdn.ts falls back to the production bucket; CI
-# refuses an empty value so a misconfigured repository variable cannot slip by.
+# are read at request time, so the build takes no input and needs no network.
 # hadolint ignore=DL3057
 FROM deps AS build
 COPY . .
-ARG NEXT_PUBLIC_CDN_BASE
-ENV NEXT_PUBLIC_CDN_BASE=$NEXT_PUBLIC_CDN_BASE
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN bun run build
@@ -43,8 +38,7 @@ ENV HOSTNAME=0.0.0.0
 RUN addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 nextjs
 
-# public/ only ever holds velite's generated _velite assets now — content images
-# live solely in the Spaces bucket, so there is nothing of ours to ship here.
+# public/ holds the content images (public/images) and velite's generated assets.
 COPY --from=build /app/public ./public
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static

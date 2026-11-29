@@ -1,6 +1,5 @@
 import Image from 'next/image'
 
-import { cdnUrl } from '@/lib/cdn'
 import { cn } from '@/lib/utils'
 
 import {
@@ -33,7 +32,7 @@ export function ContentImage({
             height={height}
             {...(lcpCandidate ? LCP_IMAGE_PROPS : {})}
             sizes={CONTENT_IMAGE_SIZES}
-            src={cdnUrl(src)}
+            src={src}
             width={width}
         />
     )

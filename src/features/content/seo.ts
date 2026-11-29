@@ -8,8 +8,6 @@ import type {
     WithContext,
 } from 'schema-dts'
 
-import { cdnUrl } from '@/lib/cdn'
-
 import { type Post, type Project, site } from './content'
 import { absoluteUrl, ogLocale } from './site'
 
@@ -36,7 +34,7 @@ export function buildArticleJsonLd(post: Post): WithContext<BlogPosting> {
         'description': post.description,
         'headline': post.title,
         'url': absoluteUrl(post.path),
-        ...(post.cover ? { image: absoluteImageUrl(post.cover.src) } : {}),
+        ...(post.cover ? { image: absoluteUrl(post.cover.src) } : {}),
         'articleSection': post.category,
         'inLanguage': site.locale,
         'keywords': post.tags.join(', '),
@@ -133,7 +131,7 @@ export function buildProjectJsonLd(
         keywords: project.stack.join(', '),
         name: project.title,
         url: absoluteUrl(project.path),
-        ...(cover ? { image: absoluteImageUrl(cover.src) } : {}),
+        ...(cover ? { image: absoluteUrl(cover.src) } : {}),
     } satisfies Omit<CreativeWork, '@type'>
     return project.repo
         ? {
@@ -143,8 +141,4 @@ export function buildProjectJsonLd(
               'codeRepository': project.repo,
           }
         : { '@context': 'https://schema.org', '@type': 'CreativeWork', ...base }
-}
-
-function absoluteImageUrl(src: string): string {
-    return absoluteUrl(cdnUrl(src))
 }

@@ -1,8 +1,8 @@
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { z } from 'zod'
 
-const { CDN_BASE: cdnBase, SMOKE_BASE_URL: base } = z
-    .object({ CDN_BASE: z.url(), SMOKE_BASE_URL: z.url() })
+const { SMOKE_BASE_URL: base } = z
+    .object({ SMOKE_BASE_URL: z.url() })
     .parse(process.env)
 
 setDefaultTimeout(30_000)
@@ -96,42 +96,41 @@ test('now-playing degrades to idle without credentials', async () => {
     expect(body).toMatchObject({ isPlaying: expect.any(Boolean) })
 })
 
+const COVER = '/images/projects/bishy/cover.webp'
+
+test('content images are served by the app itself', async () => {
+    const res = await get(COVER)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('image/webp')
+})
+
 test('the image optimizer rejects cache-busting query strings', async () => {
     const query = new URLSearchParams({
         q: '75',
-        url: `${cdnBase}/images/x.webp?cb=1`,
-        w: '640',
-    })
-    const res = await get(`/_next/image?${query}`)
-    expect(res.status).toBe(400)
-})
-
-test('the image optimizer rejects a host that is not the CDN', async () => {
-    const query = new URLSearchParams({
-        q: '75',
-        url: 'https://example.com/images/x.webp',
+        url: `${COVER}?cb=1`,
         w: '640',
     })
     expect((await get(`/_next/image?${query}`)).status).toBe(400)
 })
 
-test('the image optimizer admits the CDN itself', async () => {
+test('the image optimizer rejects a remote host', async () => {
     const query = new URLSearchParams({
         q: '75',
-        url: `${cdnBase}/images/x.webp`,
+        url: `https://example.com${COVER}`,
         w: '640',
     })
-    expect((await get(`/_next/image?${query}`)).status).not.toBe(400)
+    expect((await get(`/_next/image?${query}`)).status).toBe(400)
+})
+
+test('the image optimizer admits a content image', async () => {
+    const query = new URLSearchParams({ q: '75', url: COVER, w: '640' })
+    const res = await get(`/_next/image?${query}`)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('image/')
 })
 
 test('legacy paths still redirect, permanently', async () => {
     const page = await fetch(new URL('/bio', base), { redirect: 'manual' })
     expect(page.status).toBe(308)
     expect(page.headers.get('location')).toBe('/about')
-
-    const image = await fetch(new URL('/images/x.webp', base), {
-        redirect: 'manual',
-    })
-    expect(image.status).toBe(308)
-    expect(image.headers.get('location')).toBe(`${cdnBase}/images/x.webp`)
 })

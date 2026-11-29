@@ -3,14 +3,13 @@ import type { Element, Root } from 'hast'
 import sharp from 'sharp'
 import { visit } from 'unist-util-visit'
 
-import { CONTENT_IMAGE_PREFIX } from '@/lib/cdn'
-
-import { readImageBytes } from './image-source'
+import { CONTENT_IMAGE_PREFIX, readImageBytes } from './image-source'
 
 export async function readImageDimensions(
-    src: string
+    src: string,
+    root?: string
 ): Promise<{ height: number; width: number }> {
-    const bytes = await readImageBytes(src)
+    const bytes = await readImageBytes(src, root)
     try {
         const { autoOrient } = await sharp(bytes).metadata()
         return { height: autoOrient.height, width: autoOrient.width }
@@ -37,7 +36,7 @@ export async function stampImageDimensions(tree: Root): Promise<void> {
                 !src.startsWith(CONTENT_IMAGE_PREFIX)
             ) {
                 throw new Error(
-                    `body image ${String(src)} is not on the CDN: content images live under ${CONTENT_IMAGE_PREFIX}`
+                    `body image ${String(src)} is not a content image: they live under ${CONTENT_IMAGE_PREFIX}`
                 )
             }
             if (width && height) return

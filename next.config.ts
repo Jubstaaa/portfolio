@@ -1,7 +1,5 @@
 import type { NextConfig } from 'next'
 
-import { CDN_BASE, CONTENT_IMAGE_PREFIX } from './src/lib/cdn'
-
 const isDev = process.env.NODE_ENV === 'development'
 
 const contentSecurityPolicy = [
@@ -10,7 +8,7 @@ const contentSecurityPolicy = [
     `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${isDev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
 
-    `img-src 'self' data: ${CDN_BASE}`,
+    "img-src 'self' data:",
     "font-src 'self'",
     `connect-src 'self'${isDev ? ' ws:' : ''}`,
     "manifest-src 'self'",
@@ -46,27 +44,12 @@ const nextConfig: NextConfig = {
         maximumDiskCacheSize: 500_000_000,
 
         minimumCacheTTL: 2_678_400,
-        remotePatterns: [
-            {
-                hostname: new URL(CDN_BASE).hostname,
-                pathname: `${CONTENT_IMAGE_PREFIX}**`,
-                protocol: 'https',
-
-                search: '',
-            },
-        ],
     },
 
     output: 'standalone',
     poweredByHeader: false,
     async redirects() {
         return [
-            {
-                destination: `${CDN_BASE}${CONTENT_IMAGE_PREFIX}:path*`,
-                permanent: true,
-                source: `${CONTENT_IMAGE_PREFIX}:path*`,
-            },
-
             { destination: '/about', permanent: true, source: '/bio' },
             { destination: '/about', permanent: true, source: '/stack' },
             { destination: '/projects', permanent: true, source: '/portfolio' },
