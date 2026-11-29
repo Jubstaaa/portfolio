@@ -161,4 +161,31 @@ describe('GET /api/now-playing', () => {
         expect(await (await GET()).json()).toEqual({ isPlaying: false })
         expect(console.error).toHaveBeenCalled()
     })
+
+    test('remembers a failure so a down upstream is not hit on every poll', async () => {
+        const requests = mock()
+        server.events.on('request:start', requests)
+        lastFm(() => new HttpResponse(null, { status: 503 }))
+
+        expect(await (await GET()).json()).toEqual({ isPlaying: false })
+        expect(await (await GET()).json()).toEqual({ isPlaying: false })
+
+        expect(requests).toHaveBeenCalledTimes(1)
+        server.events.removeAllListeners()
+    })
+
+    test('shares one upstream call between concurrent requests', async () => {
+        const requests = mock()
+        server.events.on('request:start', requests)
+        lastFm(async () => {
+            await delay(20)
+            return HttpResponse.json(nowPlaying)
+        })
+
+        const answers = await Promise.all([GET(), GET(), GET()])
+
+        expect(answers.every(res => res.status === 200)).toBe(true)
+        expect(requests).toHaveBeenCalledTimes(1)
+        server.events.removeAllListeners()
+    })
 })
