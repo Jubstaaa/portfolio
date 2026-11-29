@@ -21,7 +21,7 @@ bun run velite:watch # in a second terminal
 
 | Variable               | When       | Required | Purpose                                                                                                                                                                            |
 | ---------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LASTFM_API_KEY`       | runtime    | no       | Last.fm API key for `/api/now-playing`. Unset, the widget always reports idle — silently, so check this first if it never shows a track.                                           |
+| `LASTFM_API_KEY`       | runtime    | no       | Last.fm API key for `/api/now-playing`. Unset, the widget always reports idle and startup logs a warning; set only one of the pair and startup fails.                              |
 | `LASTFM_USERNAME`      | runtime    | no       | Last.fm user whose current track is shown.                                                                                                                                         |
 | `NEXT_PUBLIC_CDN_BASE` | build time | no       | Overrides the Spaces CDN base (default in `src/lib/cdn.ts`). Inlined into the HTML and compiled into the image allow-list and CSP, so changing it needs a rebuild. CI requires it. |
 
