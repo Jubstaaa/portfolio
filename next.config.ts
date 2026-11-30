@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next'
 
+const glitchtipIngest = 'https://errors.webgooh.tech/api/'
+
 const isDev = process.env.NODE_ENV === 'development'
 
 const contentSecurityPolicy = [
@@ -10,7 +12,7 @@ const contentSecurityPolicy = [
 
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self'${isDev ? ' ws:' : ''}`,
+    `connect-src 'self' ${glitchtipIngest}${isDev ? ' ws:' : ''}`,
     "manifest-src 'self'",
     "object-src 'none'",
 

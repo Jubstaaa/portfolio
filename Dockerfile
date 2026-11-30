@@ -14,10 +14,16 @@ RUN bun install --frozen-lockfile --ignore-scripts
 # ─── build ───────────────────────────────────────────────────────────────
 # Turbopack (`next build`) — it traces standalone's runtime deps correctly.
 # The canonical site URL lives in content/site.json and the only secrets (Last.fm)
-# are read at request time, so the build takes no input and needs no network.
+# are read at request time, so the build needs no network. The two optional
+# NEXT_PUBLIC_* build args are inlined into the bundles: the public GlitchTip DSN
+# and the commit SHA used as the error-tracking release.
 # hadolint ignore=DL3057
 FROM deps AS build
 COPY . .
+ARG NEXT_PUBLIC_GLITCHTIP_DSN
+ARG NEXT_PUBLIC_GIT_SHA
+ENV NEXT_PUBLIC_GLITCHTIP_DSN=$NEXT_PUBLIC_GLITCHTIP_DSN
+ENV NEXT_PUBLIC_GIT_SHA=$NEXT_PUBLIC_GIT_SHA
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN bun run build

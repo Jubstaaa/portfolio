@@ -68,7 +68,14 @@ describe('response headers', () => {
         expect(await directive('script-src')).toContain(
             'https://static.cloudflareinsights.com'
         )
-        expect(await directive('connect-src')).toContain("'self'")
+        expect(await directive('connect-src')).toStartWith("connect-src 'self'")
+    })
+
+    test('connect-src admits only the GlitchTip ingest path', async () => {
+        const hosts = (await directive('connect-src'))
+            .split(' ')
+            .filter(source => source.startsWith('https:'))
+        expect(hosts).toEqual(['https://errors.webgooh.tech/api/'])
     })
 })
 
