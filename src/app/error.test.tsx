@@ -1,7 +1,9 @@
-import { expect, test } from 'bun:test'
+import { expect, mock, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import ErrorPage from './error'
+void mock.module('@/lib/glitchtip', () => ({ reportRenderError: () => {} }))
+
+const { default: ErrorPage } = await import('./error')
 
 function render(error: unknown) {
     return renderToStaticMarkup(<ErrorPage error={error} retry={() => {}} />)

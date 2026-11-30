@@ -63,6 +63,9 @@ jobs:
               uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
               with:
                   context: .
+                  build-args: |
+                      NEXT_PUBLIC_GLITCHTIP_DSN=${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
+                      NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
                   load: true
                   push: false
                   tags: ${{ steps.meta.outputs.tags }}

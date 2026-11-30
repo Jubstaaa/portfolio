@@ -7,6 +7,7 @@ import { StatusDot } from '@/components/terminal-block/status-dot'
 import { TerminalBlock } from '@/components/terminal-block/terminal-block'
 import { TerminalLine } from '@/components/terminal-block/terminal-line'
 import { TerminalMeta } from '@/components/terminal-block/terminal-meta'
+import { reportRenderError } from '@/lib/glitchtip'
 import { LINK_CLASS } from '@/lib/utils'
 
 interface ErrorPageProps {
@@ -17,6 +18,7 @@ interface ErrorPageProps {
 export default function ErrorPage({ error, retry }: ErrorPageProps) {
     useEffect(() => {
         console.error(error)
+        reportRenderError(error)
     }, [error])
 
     const digest = errorDigest(error)

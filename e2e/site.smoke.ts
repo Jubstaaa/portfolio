@@ -43,6 +43,14 @@ describe('home', () => {
         expect(csp).toContain("frame-ancestors 'none'")
     })
 
+    test('the CSP lets the browser reach only the GlitchTip ingest path', async () => {
+        const csp =
+            (await get('/')).headers.get('content-security-policy') ?? ''
+        expect(csp).toContain(
+            "connect-src 'self' https://errors.webgooh.tech/api/"
+        )
+    })
+
     test('server-renders the terminal output visible', async () => {
         const page = await html('/')
         expect(page).toContain('<h1')
@@ -72,6 +80,10 @@ test.each(['/blog/__smoke__', '/projects/__smoke__'])(
         )
     }
 )
+
+test('the error test route is closed unless its flag is set', async () => {
+    expect((await get('/error-test')).status).toBe(404)
+})
 
 test('detail pages preload at most one image (the LCP candidate)', async () => {
     const listing = await html('/projects')

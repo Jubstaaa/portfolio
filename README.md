@@ -24,6 +24,11 @@ bun run velite:watch # in a second terminal
 | `LASTFM_API_KEY`  | runtime | no       | Last.fm API key for `/api/now-playing`. Unset, the widget always reports idle and startup logs a warning; set only one of the pair and startup fails. |
 | `LASTFM_USERNAME` | runtime | no       | Last.fm user whose current track is shown.                                                                                                            |
 
+| `GLITCHTIP_DSN` | runtime | no | GlitchTip DSN for server-side errors. Unset, the server reports nothing. |
+| `NEXT_PUBLIC_GLITCHTIP_DSN` | build | no | Same DSN for browser errors, inlined at build time (Docker build arg). Unset, the browser reports nothing. |
+| `NEXT_PUBLIC_GIT_SHA` | build | no | Commit SHA used as the error-tracking release; CI passes `github.sha`. |
+| `GLITCHTIP_TEST_ROUTE` | runtime | no | Set to `1` to open `/error-test`, which throws a labelled test error. Anything else, or unset, answers 404. |
+
 Locally they go in `.env.local` (see `.env.example`); on the droplet in `/opt/portfolio/.env`.
 
 ## Development
@@ -73,6 +78,22 @@ The build reads each image's dimensions from `public/images` and fails if the fi
 - Dark default, `.light` override. Toggle via `ThemeProvider`.
 - Motion: CSS-only transitions. No JS animation libraries.
 - `prefers-reduced-motion: reduce` zeros the duration tokens globally — single source of truth.
+
+## Error tracking
+
+Errors go to a self-hosted [GlitchTip](https://glitchtip.com) (Sentry compatible) through the official `@sentry/nextjs` SDK. Both DSNs are optional: with neither set nothing initialises and nothing is sent.
+
+- **Server:** `src/instrumentation.ts` initialises the SDK from `GLITCHTIP_DSN` and exports `onRequestError`, which reports errors from Server Components, route handlers and the proxy.
+- **Browser:** `src/instrumentation-client.ts` initialises it from `NEXT_PUBLIC_GLITCHTIP_DSN` (uncaught errors and unhandled rejections). `src/app/error.tsx` and `src/app/global-error.tsx` report render errors caught by the boundaries; an error that carries a `digest` was already reported by the server, so it is not sent twice.
+- **Error pages:** `error.tsx`, `global-error.tsx` and `not-found.tsx` show the `digest` as the reference id and offer retry and home links. The digest is the same id the server log prints.
+- **What is sent:** errors only. No tracing, replay, profiling, sessions or client reports. Cookies, headers, request bodies, query strings, user info, IP and breadcrumbs are dropped by `dataCollection` and by `beforeSend` in `src/lib/glitchtip.ts`. `release` is the commit SHA, `environment` is `NODE_ENV`. Extension and aborted-request noise is ignored.
+- **CSP:** `connect-src` allows `https://errors.webgooh.tech/api/` and nothing else. A DSN on another host needs the constant in `next.config.ts` changed.
+
+Setup: create a GlitchTip project `portfolio` (platform Next.js) and copy its DSN into `GLITCHTIP_DSN` (Infisical project `portfolio`, rendered into `/opt/portfolio/.env`) and into the GitHub repository variable `NEXT_PUBLIC_GLITCHTIP_DSN`, which `ci.yml` passes to the image build as a build arg. The DSN is not a secret. The browser DSN reaches the bundle only through a rebuilt image, so push a commit after setting the variable.
+
+Verify: set `GLITCHTIP_TEST_ROUTE=1` in the environment, restart, open `/error-test` and look for `GlitchTip test error` in the project; remove the flag afterwards.
+
+Source maps are not uploaded yet: the build emits none for the browser, so server and browser stack traces show bundled code. A follow-up can enable them and upload with the `sourcemaps` action of `Jubstaaa/deploy-actions` (release name: the commit SHA).
 
 ## Deployment
 
