@@ -97,11 +97,11 @@ Source maps are not uploaded yet: the build emits none for the browser, so serve
 
 ## Deployment
 
-`.github/workflows/ci.yml` runs on every PR, and deploy reuses its `image` job; `.github/workflows/deploy.yml` runs on `main` and on manual dispatch. Shared setup is the `.github/actions/setup-bun` composite action; the deploy itself uses [Jubstaaa/deploy-actions](https://github.com/Jubstaaa/deploy-actions) (`ssh` with a pinned host key, `compose` for the health-gated release), shared with the other apps on the droplet.
+`.github/workflows/ci.yml` runs on every PR, and deploy reuses its `image` job; `.github/workflows/deploy.yml` runs on `main` and on manual dispatch. Shared setup is the `.github/actions/setup-bun` composite action; the deploy itself uses [Jubstaaa/deploy-actions](https://github.com/Jubstaaa/deploy-actions) (`ssh` with a pinned host key, `compose` for the health-gated release through the host's forced command), shared with the other apps on the droplet.
 
 1. **check** — Trivy (lockfile, Dockerfile, secrets), format, lint, typecheck, tests, dependency audit, knip, jscpd, dependency-cruiser and actionlint. New advisories between pushes come from GitHub's Dependabot alerts, which Renovate reads, not a scheduled run.
-2. **image** — builds the Docker image (`output: 'standalone'`, Node 26 LTS runner), runs it with the production constraints, runs `bun run test:smoke` against it, and on `main` pushes exactly that image as `ghcr.io/jubstaaa/portfolio:<commit-sha>`. The `protect-main` ruleset only merges branches that are up to date with `main` and passed both jobs, so on `main` the deploy runs `image` alone and does not repeat `check`.
-3. **deploy** (`main` only, `Production` environment) — copies `docker-compose.yml` to `/opt/portfolio`, then `docker compose up --wait` with `IMAGE_TAG=<sha>`. If the container is not healthy within 120 s it rolls back to the previously running tag and fails the job. `/opt/portfolio/release.env` records the current and previous tags, and `:latest` moves to the released SHA, so it always means "what production runs".
+2. **image** — builds the Docker image (`output: 'standalone'`, Node 26 LTS runner), runs it with the production compose file (fetched from [webgooh-stacks](https://github.com/Jubstaaa/webgooh-stacks/tree/main/apps/portfolio), where it lives), runs `bun run test:smoke` against it, and on `main` pushes exactly that image as `ghcr.io/jubstaaa/portfolio:<commit-sha>`. The `protect-main` ruleset only merges branches that are up to date with `main` and passed both jobs, so on `main` the deploy runs `image` alone and does not repeat `check`.
+3. **deploy** (`main` only, `Production` environment) — the deploy key can only run `deploy-app portfolio` on the droplet, which releases the tag: `docker compose up --wait` with `IMAGE_TAG=<sha>` on the compose file webgooh-stacks installed. If the container is not healthy within 120 s it rolls back to the previously running tag and fails the job. `/opt/portfolio/release.env` records the current and previous tags, and `:latest` moves to the released SHA, so it always means "what production runs".
 
 After a healthy deploy the job purges the Cloudflare cache (`CF_PURGE_TOKEN`, a token scoped to Cache Purge on this zone only). HTML is cached at the edge until that purge; requests for RSC payloads (`?_rsc`, `RSC` header), `/api/*` and `/_next/image` bypass the cache.
 
@@ -118,7 +118,7 @@ Find good SHAs in `/opt/portfolio/release.env` (`PREVIOUS_TAG`), `git log --firs
 
 ### Droplet layout
 
-- `/opt/portfolio/` — `docker-compose.yml` (overwritten by every deploy), `.env`, `release.env`, `cache/images/` (the persisted `/_next/image` cache, capped by `images.maximumDiskCacheSize`).
+- `/opt/portfolio/` — `docker-compose.yml` and `deploy.env` (installed by webgooh-stacks; change them there), `.env`, `release.env`, `cache/images/` (the persisted `/_next/image` cache, capped by `images.maximumDiskCacheSize`).
 - `/opt/proxy/` — the shared Caddy for every site on the droplet. The `ilkerbalcilar.com` block only accepts Cloudflare IPs (`cfonly`) and holds requests for up to 30 s (`lb_try_duration`) while a deploy recreates the container, so visitors see a short wait instead of a 502.
 
 ### Dependency updates
