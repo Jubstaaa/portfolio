@@ -31,7 +31,8 @@
         "depcruise": "depcruise --config .dependency-cruiser.ts src velite.config.ts next.config.ts e2e scripts",
         "optimize:images": "bun scripts/optimize-images.ts",
         "velite": "velite build",
-        "velite:watch": "velite build --watch"
+        "velite:watch": "velite build --watch",
+        "lighthouse": "lhci autorun"
     },
     "dependencies": {
         "@mdx-js/mdx": "^3.1.1",
@@ -52,6 +53,7 @@
     },
     "devDependencies": {
         "@jubstaa/config": "^3.11.0",
+        "@lhci/cli": "0.16.1",
         "@mswjs/interceptors": "^0.45.12",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.5",

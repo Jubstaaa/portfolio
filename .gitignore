@@ -51,3 +51,4 @@ next-env.d.ts
 .claude/
 .playwright-mcp/
 .mcp.json
+.lighthouseci
