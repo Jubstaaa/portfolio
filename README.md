@@ -27,7 +27,6 @@ bun run velite:watch # in a second terminal
 | `GLITCHTIP_DSN` | runtime | no | GlitchTip DSN for server-side errors. Unset, the server reports nothing. |
 | `NEXT_PUBLIC_GLITCHTIP_DSN` | build | no | Same DSN for browser errors, inlined at build time (Docker build arg). Unset, the browser reports nothing. |
 | `NEXT_PUBLIC_GIT_SHA` | build | no | Commit SHA used as the error-tracking release; CI passes `github.sha`. |
-| `GLITCHTIP_TEST_ROUTE` | runtime | no | Set to `1` to open `/error-test`, which throws a labelled test error. Anything else, or unset, answers 404. |
 
 Locally they go in `.env.local` (see `.env.example`); on the droplet in `/opt/portfolio/.env`.
 
@@ -90,8 +89,6 @@ Errors go to a self-hosted [GlitchTip](https://glitchtip.com) (Sentry compatible
 - **CSP:** `connect-src` allows `https://errors.webgooh.tech/api/` and nothing else. A DSN on another host needs the constant in `next.config.ts` changed.
 
 Setup: create a GlitchTip project `portfolio` (platform Next.js) and copy its DSN into `GLITCHTIP_DSN` (Infisical project `portfolio`, rendered into `/opt/portfolio/.env`) and into the GitHub repository variable `NEXT_PUBLIC_GLITCHTIP_DSN`, which `ci.yml` passes to the image build as a build arg. The DSN is not a secret. The browser DSN reaches the bundle only through a rebuilt image, so push a commit after setting the variable.
-
-Verify: set `GLITCHTIP_TEST_ROUTE=1` in the environment, restart, open `/error-test` and look for `GlitchTip test error` in the project; remove the flag afterwards.
 
 Source maps are not uploaded yet: the build emits none for the browser, so server and browser stack traces show bundled code. A follow-up can enable them and upload with the `sourcemaps` action of `Jubstaaa/deploy-actions` (release name: the commit SHA).
 
