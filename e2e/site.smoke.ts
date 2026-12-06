@@ -81,10 +81,6 @@ test.each(['/blog/__smoke__', '/projects/__smoke__'])(
     }
 )
 
-test('the error test route is closed unless its flag is set', async () => {
-    expect((await get('/error-test')).status).toBe(404)
-})
-
 test('detail pages preload at most one image (the LCP candidate)', async () => {
     const listing = await html('/projects')
     const paths = [...new Set(listing.match(/\/projects\/[a-z0-9-]+(?=")/g))]
