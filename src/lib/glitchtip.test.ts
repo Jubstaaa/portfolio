@@ -1,5 +1,4 @@
-import type { ErrorEvent } from '@sentry/nextjs'
-
+import { glitchtipOptions } from '@jubstaa/glitchtip'
 import { beforeEach, expect, mock, test } from 'bun:test'
 
 const init = mock()
@@ -7,8 +6,7 @@ const captureException = mock()
 
 void mock.module('@sentry/nextjs', () => ({ captureException, init }))
 
-const { initGlitchtip, reportRenderError, scrubEvent } =
-    await import('./glitchtip')
+const { initGlitchtip, reportRenderError } = await import('./glitchtip')
 
 beforeEach(() => {
     init.mockClear()
@@ -20,54 +18,15 @@ test.each([undefined, ''])('does not initialise for DSN %p', dsn => {
     expect(init).not.toHaveBeenCalled()
 })
 
-test('initialises errors only, without PII, sessions or tracing', () => {
+test('initialises with the shared privacy options and no tracing', () => {
     initGlitchtip('https://key@errors.example/1')
     const options = init.mock.calls[0]?.[0]
     expect(options).toMatchObject({
-        dataCollection: {
-            cookies: false,
-            httpBodies: [],
-            httpHeaders: false,
-            urlQueryParams: false,
-            userInfo: false,
-        },
+        ...glitchtipOptions,
         dsn: 'https://key@errors.example/1',
-        sendClientReports: false,
     })
     expect(options).not.toHaveProperty('tracesSampleRate')
     expect(options).not.toHaveProperty('replaysSessionSampleRate')
-    const kept = options.integrations([
-        { name: 'BrowserSession' },
-        { name: 'Http.Server' },
-        { name: 'ProcessSession' },
-        { name: 'GlobalHandlers' },
-    ])
-    expect(kept).toEqual([{ name: 'GlobalHandlers' }])
-})
-
-test('scrubs query strings, cookies, headers, body, user and breadcrumbs', () => {
-    const event = {
-        breadcrumbs: [{ message: '/x?token=1' }],
-        request: {
-            cookies: { session: 'secret' },
-            data: { email: 'a@b.c' },
-            headers: { authorization: 'Bearer x' },
-            query_string: 'token=1',
-            url: 'https://ilkerbalcilar.com/blog?utm=x#top',
-        },
-        server_name: 'droplet',
-        user: { ip_address: '1.2.3.4' },
-    } as unknown as ErrorEvent
-    const scrubbed: unknown = scrubEvent(event)
-    expect(scrubbed).toEqual({
-        request: { url: 'https://ilkerbalcilar.com/blog' },
-    })
-})
-
-test('keeps an event without a request', () => {
-    const event = { message: 'boom' } as unknown as ErrorEvent
-    const scrubbed: unknown = scrubEvent(event)
-    expect(scrubbed).toEqual({ message: 'boom' })
 })
 
 test('reports a client render error', () => {
