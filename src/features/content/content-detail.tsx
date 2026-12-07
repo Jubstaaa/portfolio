@@ -19,6 +19,7 @@ interface ContentDetailProps {
         prev?: { path: string; title: string }
     }
     body?: string | undefined
+    children?: ReactNode
     cover?:
         undefined | { alt: string; height: number; src: string; width: number }
     header: {
@@ -43,6 +44,7 @@ const DEFERRED_BODY_IMAGES = { img: DeferredImg }
 export function ContentDetail({
     adjacent,
     body,
+    children,
     cover,
     header,
     highlights,
@@ -105,6 +107,8 @@ export function ContentDetail({
                             </ul>
                         </div>
                     ) : null}
+
+                    {children}
 
                     <div data-pagefind-ignore>
                         <AdjacentNav

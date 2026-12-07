@@ -100,3 +100,34 @@ export function getStacksByCategory(): Partial<
 > {
     return Object.groupBy(stacks, stack => stack.category)
 }
+
+export function selectRelated(
+    published: readonly Post[],
+    current: Post,
+    count: number
+): Post[] {
+    const tags = new Set(current.tags)
+    const score = (post: Post) =>
+        post.tags.filter(tag => tags.has(tag)).length * 2 +
+        (post.category === current.category ? 1 : 0)
+    return published
+        .filter(
+            post =>
+                post.slug !== current.slug &&
+                (!current.series || post.series !== current.series) &&
+                score(post) > 0
+        )
+        .toSorted((a, b) => score(b) - score(a))
+        .slice(0, count)
+}
+
+export function selectSeries(
+    published: readonly Post[],
+    current: Post
+): Post[] {
+    if (!current.series) return []
+    const parts = published
+        .filter(post => post.series === current.series)
+        .toReversed()
+    return parts.length > 1 ? parts : []
+}

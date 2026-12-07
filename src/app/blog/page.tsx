@@ -56,6 +56,9 @@ export default function BlogListPage() {
                                         <PostMeta
                                             category={post.category}
                                             date={post.date}
+                                            readingTime={
+                                                post.metadata.readingTime
+                                            }
                                         />
                                     }
                                     title={post.title}

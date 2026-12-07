@@ -41,7 +41,7 @@ Locally in `.env.local` (see `.env.example`); in CI from repository variables. B
 
 ## Usage
 
-- `content/blog/<slug>.mdx`: frontmatter (title, description, date, category, tags, cover, draft) and an MDX body with `<Note>` and `<Warn>` shortcodes.
+- `content/blog/<slug>.mdx`: frontmatter (title, description, date, category, tags, cover, draft, series) and an MDX body with `<Note>` and `<Warn>` shortcodes. Posts that share a `series` name get a parts list ordered by date; up to three posts with shared tags or the same category are listed as related; the reading time comes from velite's `s.metadata()`.
 - `content/projects/<slug>.mdx`: frontmatter (title, summary, category, order, stack, repo, url, images, highlights) and an MDX body.
 - `content/site.json`, `content/experiences/`, `content/education/` and `content/data/`: site settings and typed lists.
 
