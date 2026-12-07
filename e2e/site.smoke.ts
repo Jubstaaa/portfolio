@@ -65,3 +65,8 @@ test('content images ship with the site', async () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('image/webp')
 })
+
+test('the search index ships with the site', async () => {
+    const res = await get('/pagefind/pagefind.js')
+    expect(res.status).toBe(200)
+})

@@ -4,6 +4,7 @@ import { NavLinks } from '@/components/nav-links'
 import { site } from '@/features/content/content'
 import { handlePath } from '@/features/content/site'
 import { NowPlaying } from '@/features/now-playing/now-playing'
+import { SearchResults } from '@/features/search/search-results'
 
 import type { CommandContext, TerminalCommand } from './command-helpers'
 
@@ -64,6 +65,10 @@ export const siteCommands: Record<string, TerminalCommand> = {
     'pwd': {
         description: 'print working directory',
         run: () => <p>{handlePath()}</p>,
+    },
+    'search': {
+        description: 'search posts and projects — search hono',
+        run: args => <SearchResults query={args} />,
     },
     'whoami': {
         description: 'who is this guy',

@@ -61,7 +61,9 @@ export function ContentDetail({
             />
             <PathBar meta={pathBar.meta} segment={pathBar.segment} />
             <section className="container-default section-pad">
-                <article className="mx-auto max-w-3xl min-w-0 space-y-8">
+                <article
+                    className="mx-auto max-w-3xl min-w-0 space-y-8"
+                    data-pagefind-body>
                     <ArticleHeader
                         lead={header.lead}
                         meta={header.meta}
@@ -104,11 +106,13 @@ export function ContentDetail({
                         </div>
                     ) : null}
 
-                    <AdjacentNav
-                        {...(adjacent.prev ? { prev: adjacent.prev } : {})}
-                        {...(adjacent.next ? { next: adjacent.next } : {})}
-                        ariaLabel={adjacent.ariaLabel}
-                    />
+                    <div data-pagefind-ignore>
+                        <AdjacentNav
+                            {...(adjacent.prev ? { prev: adjacent.prev } : {})}
+                            {...(adjacent.next ? { next: adjacent.next } : {})}
+                            ariaLabel={adjacent.ariaLabel}
+                        />
+                    </div>
                 </article>
             </section>
         </>
