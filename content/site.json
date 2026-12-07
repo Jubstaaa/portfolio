@@ -22,6 +22,10 @@
             "href": "/blog"
         },
         {
+            "label": "now",
+            "href": "/now"
+        },
+        {
             "label": "contact",
             "href": "/contact"
         }

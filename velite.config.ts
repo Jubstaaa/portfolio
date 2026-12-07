@@ -59,6 +59,16 @@ const posts = defineCollection({
         }),
 })
 
+const now = defineCollection({
+    name: 'Now',
+    pattern: 'now.mdx',
+    schema: s.object({
+        body: s.mdx(),
+        updated: s.isodate(),
+    }),
+    single: true,
+})
+
 const projects = defineCollection({
     name: 'Project',
     pattern: 'projects/*.mdx',
@@ -191,6 +201,7 @@ export default defineConfig({
         education,
         experiences,
         github,
+        now,
         posts,
         projects,
         site,

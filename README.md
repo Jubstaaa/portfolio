@@ -44,6 +44,7 @@ Locally in `.env.local` (see `.env.example`); in CI from repository variables. B
 
 - `content/blog/<slug>.mdx`: frontmatter (title, description, date, category, tags, cover, draft) and an MDX body with `<Note>` and `<Warn>` shortcodes.
 - `content/projects/<slug>.mdx`: frontmatter (title, summary, category, order, stack, repo, url, images, highlights) and an MDX body.
+- `content/now.mdx`: the [/now page](https://nownownow.com/about), an `updated` date and an MDX body; bump the date with every edit, the sitemap uses it.
 - `content/site.json`, `content/experiences/`, `content/education/` and `content/data/`: site settings and typed lists.
 
 Before adding images, run `bun run optimize:images <source-dir> <output-dir>` (WebP q78, long edge at most 2000 px) and copy the output into `public/images/`, keeping the subpath.

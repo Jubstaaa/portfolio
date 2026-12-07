@@ -1,6 +1,10 @@
 import type { MetadataRoute } from 'next'
 
-import { getAllProjects, getPublishedPosts } from '@/features/content/content'
+import {
+    getAllProjects,
+    getPublishedPosts,
+    now,
+} from '@/features/content/content'
 import { absoluteUrl } from '@/features/content/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -24,6 +28,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: 'weekly',
             priority: 0.9,
             url: absoluteUrl('/blog'),
+        },
+        {
+            changeFrequency: 'monthly',
+            lastModified: new Date(now.updated),
+            priority: 0.6,
+            url: absoluteUrl('/now'),
         },
         {
             changeFrequency: 'monthly',

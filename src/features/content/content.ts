@@ -5,6 +5,7 @@ import {
     experiences,
     github,
     type GitHub,
+    now,
     type Post,
     posts,
     type Project,
@@ -17,7 +18,7 @@ import {
     stacks,
 } from '#site/content'
 
-export { github, site, socials }
+export { github, now, site, socials }
 export type { Education, Experience, GitHub, Post, Project, Skill, Stack }
 
 export function getAllProjects(): Project[] {
