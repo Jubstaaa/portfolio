@@ -1,8 +1,9 @@
 import type { AnchorHTMLAttributes } from 'react'
 
+import { cn } from 'cn'
 import Link from 'next/link'
 
-import { cn, LINK_CLASS } from '@/lib/utils'
+import { LINK_CLASS } from '@/lib/link-class'
 
 type StyledLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
     href: string

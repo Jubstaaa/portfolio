@@ -1,12 +1,13 @@
 'use client'
 
+import { cn } from 'cn'
 import { type HTMLAttributes, useCallback, useRef } from 'react'
 
 import type { CopyStatus } from '@/lib/use-copy-to-clipboard'
 
 import { CopyStatusIcon } from '@/components/copy-status-icon'
+import { Button } from '@/components/ui/button'
 import { useCopyToClipboard } from '@/lib/use-copy-to-clipboard'
-import { cn } from '@/lib/utils'
 
 const COPY_CODE_LABEL: Record<CopyStatus, string> = {
     copied: 'Copied',
@@ -39,13 +40,13 @@ export function CodeBlock({
                 {...rest}>
                 {children}
             </pre>
-            <button
+            <Button
                 aria-label={COPY_CODE_LABEL[status]}
-                className="hairline text-muted-foreground hover:text-foreground bg-background absolute top-2 right-2 inline-flex size-7 items-center justify-center rounded border opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 focus-visible:opacity-100"
+                className="bg-background absolute top-2 right-2 opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 focus-visible:opacity-100"
                 onClick={onCopy}
-                type="button">
+                size="icon-sm">
                 <CopyStatusIcon status={status} />
-            </button>
+            </Button>
         </div>
     )
 }

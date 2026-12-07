@@ -3,6 +3,7 @@ import { defineConfig } from 'eslint/config'
 
 export default defineConfig([
     ...next({
+        generated: ['src/components/ui/**'],
         internalPattern: ['^@/', '^#site/'],
         tsconfigRootDir: import.meta.dirname,
     }),

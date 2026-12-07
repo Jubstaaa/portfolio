@@ -1,5 +1,6 @@
+import { cn } from 'cn'
+
 import { site } from '@/features/content/content'
-import { cn } from '@/lib/utils'
 
 interface PathBarProps {
     className?: string

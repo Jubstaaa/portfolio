@@ -1,6 +1,7 @@
+import { cn } from 'cn'
+
 import { ExternalLink } from '@/components/external-link'
 import { socials } from '@/features/content/content'
-import { cn } from '@/lib/utils'
 
 interface SocialLinksProps {
     className?: string

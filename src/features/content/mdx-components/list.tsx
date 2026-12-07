@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from 'react'
 
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 export function Li({ className, ...props }: HTMLAttributes<HTMLLIElement>) {
     return <li className={cn(className)} {...props} />

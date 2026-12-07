@@ -1,5 +1,6 @@
 import type { ImgHTMLAttributes } from 'react'
 
+import { cn } from 'cn'
 import Image from 'next/image'
 
 import {
@@ -7,7 +8,6 @@ import {
     CONTENT_IMAGE_SIZES,
     LCP_IMAGE_PROPS,
 } from '@/features/content/content-image.constants'
-import { cn } from '@/lib/utils'
 
 export type ImgProps = ImgHTMLAttributes<HTMLImageElement> & {
     'data-priority'?: string

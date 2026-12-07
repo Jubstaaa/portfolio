@@ -1,7 +1,7 @@
+import { cn } from 'cn'
 import Link from 'next/link'
 
 import { handlePath } from '@/features/content/site'
-import { cn } from '@/lib/utils'
 
 interface LogoProps {
     className?: string

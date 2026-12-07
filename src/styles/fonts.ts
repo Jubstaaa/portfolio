@@ -1,6 +1,5 @@
+import { cn } from 'cn'
 import localFont from 'next/font/local'
-
-import { cn } from '@/lib/utils'
 
 const hermit = localFont({
     display: 'swap',
