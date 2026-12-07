@@ -21,7 +21,7 @@ export function SearchDialog() {
     const router = useRouter()
     const [open, setOpen] = useState(false)
     const [query, setQuery] = useState('')
-    const hits = useSiteSearch(query)
+    const { hits, loading } = useSiteSearch(query)
 
     useEventListener('keydown', event => {
         if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
@@ -55,7 +55,9 @@ export function SearchDialog() {
                     />
                     <CommandList>
                         {query.trim() ? (
-                            <CommandEmpty>no matches</CommandEmpty>
+                            <CommandEmpty>
+                                {loading ? 'searching…' : 'no matches'}
+                            </CommandEmpty>
                         ) : null}
                         {hits.map(hit => (
                             <CommandItem

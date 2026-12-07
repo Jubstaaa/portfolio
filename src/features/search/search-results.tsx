@@ -11,13 +11,13 @@ interface SearchResultsProps {
 }
 
 export function SearchResults({ query }: SearchResultsProps) {
-    const hits = useSiteSearch(query)
+    const { hits, loading } = useSiteSearch(query)
 
     if (!query.trim()) return <p>usage: search &lt;words&gt;</p>
     if (hits.length === 0) {
         return (
             <p className="text-muted-foreground">
-                no matches yet for “{query}”
+                {loading ? 'searching…' : `no matches for “${query}”`}
             </p>
         )
     }
