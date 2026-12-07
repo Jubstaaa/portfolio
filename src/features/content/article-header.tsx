@@ -18,7 +18,7 @@ export function ArticleHeader({
     title,
 }: ArticleHeaderProps) {
     return (
-        <header className="space-y-4">
+        <header className="space-y-4" data-pagefind-meta={`title:${title}`}>
             <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-xs">
                 {meta}
             </p>

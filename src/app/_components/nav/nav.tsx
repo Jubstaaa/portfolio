@@ -12,6 +12,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog'
 import { site } from '@/features/content/content'
+import { SearchDialog } from '@/features/search/search-dialog'
 
 import { Logo } from './logo'
 import { NavItem } from './nav-item'
@@ -52,10 +53,12 @@ export function Nav() {
                             />
                         ))}
                     </ul>
+                    <SearchDialog />
                     <ThemeToggle />
                 </nav>
 
                 <div className="flex items-center gap-3 md:hidden">
+                    <SearchDialog />
                     <ThemeToggle />
                     <Dialog onOpenChange={onOpenChange} open={open}>
                         <DialogTrigger asChild>
