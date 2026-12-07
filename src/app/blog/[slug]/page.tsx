@@ -3,10 +3,14 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { PostMeta } from '@/app/blog/_components/post-meta'
+import { RelatedPosts } from '@/app/blog/_components/related-posts'
+import { SeriesNav } from '@/app/blog/_components/series-nav'
 import {
     getAdjacent,
     getPostBySlug,
     getPublishedPosts,
+    selectRelated,
+    selectSeries,
     site,
 } from '@/features/content/content'
 import { ContentDetail } from '@/features/content/content-detail'
@@ -17,6 +21,8 @@ import {
 } from '@/features/content/seo'
 import { formatDate } from '@/lib/format'
 
+const RELATED_COUNT = 3
+
 export default async function BlogDetailPage({
     params,
 }: PageProps<'/blog/[slug]'>) {
@@ -24,7 +30,9 @@ export default async function BlogDetailPage({
     const post = getPostBySlug(slug)
     if (!post) notFound()
 
-    const { next, prev } = getAdjacent(getPublishedPosts(), post)
+    const published = getPublishedPosts()
+    const { next, prev } = getAdjacent(published, post)
+    const series = selectSeries(published, post)
 
     return (
         <ContentDetail
@@ -35,8 +43,17 @@ export default async function BlogDetailPage({
             }}
             body={post.body}
             header={{
+                ...(series.length > 0
+                    ? { children: <SeriesNav current={post} parts={series} /> }
+                    : {}),
                 lead: post.description,
-                meta: <PostMeta category={post.category} date={post.date} />,
+                meta: (
+                    <PostMeta
+                        category={post.category}
+                        date={post.date}
+                        readingTime={post.metadata.readingTime}
+                    />
+                ),
                 title: post.title,
                 ...(post.tags.length > 0
                     ? {
@@ -69,8 +86,13 @@ export default async function BlogDetailPage({
                           width: post.cover.width,
                       },
                   }
-                : {})}
-        />
+                : {})}>
+            <div data-pagefind-ignore>
+                <RelatedPosts
+                    posts={selectRelated(published, post, RELATED_COUNT)}
+                />
+            </div>
+        </ContentDetail>
     )
 }
 

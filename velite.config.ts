@@ -47,6 +47,8 @@ const posts = defineCollection({
             date: s.isodate(),
             description: s.string(),
             draft: s.boolean().default(false),
+            metadata: s.metadata(),
+            series: s.string().optional(),
             showCover: s.boolean().default(true),
             slug: s.path(),
             tags: s.array(s.string()).default([]),

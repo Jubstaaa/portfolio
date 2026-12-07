@@ -9,6 +9,8 @@ import {
     getPublishedPosts,
     getSocialHref,
     selectPublished,
+    selectRelated,
+    selectSeries,
 } from './content'
 
 function post(slug: string, date: string, draft = false): Post {
@@ -119,5 +121,74 @@ describe('getSocialHref', () => {
 
     test('fails loudly on a profile that is not in socials.json', () => {
         expect(() => getSocialHref('MySpace')).toThrow('MySpace')
+    })
+})
+
+describe('selectRelated', () => {
+    const entry = (slug: string, category: string, tags: string[]): Post =>
+        ({ category, slug, tags }) as unknown as Post
+    const current = entry('current', 'devops', ['docker', 'caddy'])
+    const list = [
+        current,
+        entry('category-only', 'devops', []),
+        entry('unrelated', 'anime', ['anime']),
+        entry('two-tags', 'development', ['docker', 'caddy']),
+        entry('one-tag', 'development', ['docker']),
+    ]
+
+    test('ranks shared tags above a shared category and skips the rest', () => {
+        expect(selectRelated(list, current, 5).map(p => p.slug)).toEqual([
+            'two-tags',
+            'one-tag',
+            'category-only',
+        ])
+    })
+
+    test('keeps the newest-first order on a tie and honours the count', () => {
+        const tied = [
+            current,
+            entry('newer', 'devops', []),
+            entry('older', 'devops', []),
+        ]
+        expect(selectRelated(tied, current, 1).map(p => p.slug)).toEqual([
+            'newer',
+        ])
+    })
+})
+
+test('selectRelated leaves out parts of the same series', () => {
+    const part = (slug: string): Post =>
+        ({
+            category: 'devops',
+            series: 'droplet',
+            slug,
+            tags: [],
+        }) as unknown as Post
+    expect(selectRelated([part('a'), part('b')], part('a'), 3)).toEqual([])
+})
+
+describe('selectSeries', () => {
+    const entry = (slug: string, series?: string): Post =>
+        ({ series, slug }) as unknown as Post
+    const newestFirst = [
+        entry('part-3', 'droplet'),
+        entry('other'),
+        entry('part-2', 'droplet'),
+        entry('part-1', 'droplet'),
+    ]
+
+    test('lists the parts oldest first', () => {
+        expect(
+            selectSeries(newestFirst, entry('part-2', 'droplet')).map(
+                p => p.slug
+            )
+        ).toEqual(['part-1', 'part-2', 'part-3'])
+    })
+
+    test('is empty outside a series or for a series of one', () => {
+        expect(selectSeries(newestFirst, entry('other'))).toEqual([])
+        expect(
+            selectSeries([entry('solo', 'solo')], entry('solo', 'solo'))
+        ).toEqual([])
     })
 })
