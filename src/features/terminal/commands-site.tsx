@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { NavLinks } from '@/components/nav-links'
 import { site } from '@/features/content/content'
 import { handlePath } from '@/features/content/site'
-import { NowPlaying } from '@/features/now-playing/now-playing'
 
 import type { CommandContext, TerminalCommand } from './command-helpers'
 
@@ -23,19 +22,19 @@ function goTo(args: string, ctx: CommandContext): ReactNode {
 }
 
 export const siteCommands: Record<string, TerminalCommand> = {
-    'cd': {
+    cd: {
         description: 'go to a page — cd blog',
         run: goTo,
     },
-    'clear': {
+    clear: {
         description: 'clear the terminal',
         run: () => null,
     },
-    'echo': {
+    echo: {
         description: 'echo <text>',
         run: args => <p>{args}</p>,
     },
-    'ls': {
+    ls: {
         description: 'list pages',
         run: args => {
             const showAll = /(?:^|\s)-\w*a/.test(args)
@@ -53,19 +52,15 @@ export const siteCommands: Record<string, TerminalCommand> = {
             )
         },
     },
-    'now-playing': {
-        description: "what's on spotify right now",
-        run: () => <NowPlaying />,
-    },
-    'open': {
+    open: {
         description: 'alias for cd',
         run: goTo,
     },
-    'pwd': {
+    pwd: {
         description: 'print working directory',
         run: () => <p>{handlePath()}</p>,
     },
-    'whoami': {
+    whoami: {
         description: 'who is this guy',
         run: () => (
             <>

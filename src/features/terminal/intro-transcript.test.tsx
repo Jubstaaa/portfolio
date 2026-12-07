@@ -4,10 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { IntroTranscript, typingSchedule } from './intro-transcript'
 
 test('each command starts typing after the characters before it', () => {
-    expect(typingSchedule(['whoami', 'ls', 'now-playing'])).toEqual([
+    expect(typingSchedule(['whoami', 'ls', 'pwd'])).toEqual([
         { chars: 6, command: 'whoami', index: 0, offset: 0 },
         { chars: 2, command: 'ls', index: 1, offset: 6 },
-        { chars: 11, command: 'now-playing', index: 2, offset: 8 },
+        { chars: 3, command: 'pwd', index: 2, offset: 8 },
     ])
 })
 
