@@ -7,7 +7,7 @@ import { handlePath } from '@/features/content/site'
 import { InteractiveTerminal } from '@/features/terminal/interactive-terminal'
 import { IntroTranscript } from '@/features/terminal/intro-transcript'
 
-const INTRO_COMMANDS = ['whoami', 'ls', 'now-playing']
+const INTRO_COMMANDS = ['whoami', 'ls']
 
 export default function HomePage() {
     return (
