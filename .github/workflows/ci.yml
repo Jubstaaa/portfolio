@@ -37,7 +37,7 @@ jobs:
                   SMOKE_BASE_URL: http://127.0.0.1:3000
               run: |
                   bun run start &
-                  timeout 30 bash -c 'until curl -fsS -o /dev/null "$SMOKE_BASE_URL"; do sleep 1; done'
+                  curl -fsS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 "$SMOKE_BASE_URL"
                   bun run test:smoke
             - if: github.event_name != 'pull_request'
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
