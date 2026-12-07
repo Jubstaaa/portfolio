@@ -12,10 +12,5 @@ export function initGlitchtip(dsn: string | undefined): void {
 }
 
 export function reportRenderError(error: unknown): void {
-    if (error instanceof Error && isReportedByServer(error)) return
     Sentry.captureException(error)
-}
-
-function isReportedByServer(error: Error & { digest?: string }): boolean {
-    return typeof error.digest === 'string'
 }

@@ -6,20 +6,20 @@ Personal site and MDX blog at [ilkerbalcilar.com](https://ilkerbalcilar.com).
 
 ```mermaid
 flowchart LR
-    content[content/*.mdx and *.json] -->|velite, Zod| next[Next.js 16 standalone]
-    next --> image[Docker image on GHCR]
-    image -->|compose, forced command| container[Container on the droplet]
-    visitor[Visitor] --> cf[Cloudflare cache] --> caddy[Shared Caddy] --> container
-    container --> lb[ListenBrainz now playing]
-    container --> gt[GlitchTip]
+    content[content/*.mdx and *.json] -->|velite, Zod| next[Next.js 16 static export]
+    next -->|static action, forced command| files[out/ on the droplet]
+    visitor[Visitor] --> cf[Cloudflare cache] --> caddy[Shared Caddy] --> files
+    browser[Visitor's browser] --> lb[ListenBrainz now playing]
+    browser --> gt[GlitchTip]
 ```
 
-All content is files in `content/`, validated by Zod in `velite.config.ts` at build time, so a broken entry or a missing image fails the build. The site runs as a Next.js standalone container behind the droplet's shared Caddy, which accepts only Cloudflare IPs and holds requests for up to 30 seconds while a deploy recreates the container.
+All content is files in `content/`, validated by Zod in `velite.config.ts` at build time, so a broken entry or a missing image fails the build. The site is a Next.js static export served as plain files by the droplet's shared Caddy, which accepts only Cloudflare IPs and also sets the security headers, the CSP and the legacy redirects (in [webgooh-proxy](https://github.com/Jubstaaa/webgooh-proxy)). There is no server code: the terminal's `now-playing` asks the ListenBrainz API from the browser.
 
 - The design is terminal-flavoured: the self-hosted Hermit font everywhere, OKLCH tokens in `src/styles/tokens.css`, dark by default, CSS-only motion, and `prefers-reduced-motion` zeroes every duration token in one place.
 - Content images live in `public/images/` in git and are referenced root-relative; anything outside `/images/` fails the build.
-- HTML is cached at the Cloudflare edge until each deploy purges it; RSC payloads, `/api/*` and `/_next/image` bypass the cache.
-- Errors go to GlitchTip through `@sentry/nextjs` with the privacy options of [`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip). The CSP allows only `https://errors.webgooh.tech/api/`, so a DSN on another host needs the constant in `next.config.ts` changed.
+- Images are resized into WebP variants at build time by [next-image-export-optimizer](https://github.com/niels-io/next-image-export-optimizer), so `srcset` works without an image server.
+- HTML is cached at the Cloudflare edge until each deploy purges it.
+- Browser errors go to GlitchTip through `@sentry/nextjs` with the privacy options of [`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip). The CSP in Caddy allows only `https://errors.webgooh.tech/api/` and `https://api.listenbrainz.org`.
 
 ## Getting started
 
@@ -32,14 +32,12 @@ bun dev
 
 ### Environment
 
-Locally in `.env.local` (see `.env.example`); on the droplet in `/opt/portfolio/.env`, rendered from Infisical.
+Locally in `.env.local` (see `.env.example`); in CI from repository variables. Both are inlined at build time.
 
-| Variable                    | When    | Purpose                                                                                        |
-| --------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
-| `LISTENBRAINZ_USERNAME`     | runtime | ListenBrainz user whose current track `/api/now-playing` shows; unset, the widget reports idle |
-| `GLITCHTIP_DSN`             | runtime | Server-side error reports; unset, nothing is sent                                              |
-| `NEXT_PUBLIC_GLITCHTIP_DSN` | build   | Browser error reports, inlined by the Docker build from the repository variable                |
-| `NEXT_PUBLIC_GIT_SHA`       | build   | The error-tracking release; CI passes the commit SHA                                           |
+| Variable                    | Purpose                                              |
+| --------------------------- | ---------------------------------------------------- |
+| `NEXT_PUBLIC_GLITCHTIP_DSN` | Browser error reports; unset, nothing is sent        |
+| `NEXT_PUBLIC_GIT_SHA`       | The error-tracking release; CI passes the commit SHA |
 
 ## Usage
 
@@ -54,14 +52,17 @@ Before adding images, run `bun run optimize:images <source-dir> <output-dir>` (W
 ```bash
 bun run format:check && bun run lint && bun run typecheck && bun run test
 bun run knip && bun run jscpd && bun run depcruise
-bun run build && bun run lighthouse
+bun run build && bun run start
+bun run lighthouse
 ```
+
+`bun run start` serves `out/` on port 3000 with clean URLs, like Caddy does.
 
 ## Deployment
 
-Pull requests run `ci.yml`: the quality gate, an image build smoke-tested with the production compose file from [webgooh-stacks](https://github.com/Jubstaaa/webgooh-stacks/tree/main/apps/portfolio), and Lighthouse CI on six pages. On `main`, `deploy.yml` runs the checks again on the merged tree, pushes `ghcr.io/jubstaaa/portfolio:<sha>` and releases it through the `compose` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions): the host waits for a healthy container, rolls back to the previous tag otherwise, moves `:latest` and the job then purges the Cloudflare cache.
+Pull requests run `ci.yml`: the quality gate, a static build smoke-tested with `e2e/site.smoke.ts`, Lighthouse CI on six pages and the visual tests. On `main`, `deploy.yml` runs the same checks on the merged tree and ships that build's `out/` with the `static` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions): an atomic switch on the host that restores the previous release when the site stops answering. The job then purges the Cloudflare cache.
 
-To roll back, run `gh workflow run deploy.yml --ref main -f image_tag=<good-sha>`; `/opt/portfolio/release.env` records the previous tag. As a break-glass on the droplet, `cd /opt/portfolio && IMAGE_TAG=<good-sha> docker compose up -d --wait`, then revert or fix forward before the next push.
+To roll back, revert the commit on `main` through a pull request. For a faster switch, the host keeps the last five releases: from a checkout of `Jubstaaa/deploy-actions`, run `ssh <droplet> 'bash -s -- rollback /opt/proxy/sites portfolio' < static/release.sh`, then revert the cause, because the next deploy replaces it.
 
 ## License
 

@@ -12,9 +12,6 @@ concurrency:
     group: ci-${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-    IMAGE: ghcr.io/jubstaaa/portfolio
-
 jobs:
     gate:
         uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@fc73d906893aed3273209305e884180db9421992 # v4.6.0
@@ -22,75 +19,40 @@ jobs:
             build: false
             node-version-file: .node-version
 
-    image:
+    smoke:
         needs: gate
         runs-on: ubuntu-latest
-        timeout-minutes: 20
-        permissions:
-            contents: read
-            packages: write
+        timeout-minutes: 15
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - id: meta
-              uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-              with:
-                  images: ${{ env.IMAGE }}
-                  tags: |
-                      type=raw,value=candidate
-                      type=sha,format=long,prefix=
-            - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-            - name: Build candidate
-              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-              with:
-                  context: .
-                  build-args: |
-                      NEXT_PUBLIC_GLITCHTIP_DSN=${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
-                      NEXT_PUBLIC_GIT_SHA=${{ github.sha }}
-                  load: true
-                  push: false
-                  tags: ${{ steps.meta.outputs.tags }}
-                  labels: ${{ steps.meta.outputs.labels }}
-                  cache-from: type=gha
-                  cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
-            - uses: Jubstaaa/deploy-actions/image-scan@fc73d906893aed3273209305e884180db9421992 # v4.6.0
-              with:
-                  image: ${{ env.IMAGE }}:candidate
-            - name: Fetch the production compose file
-              run: curl -fsSL --retry 3 -o docker-compose.yml https://raw.githubusercontent.com/Jubstaaa/webgooh-stacks/main/apps/portfolio/docker-compose.yml
-            - name: Start candidate
-              env:
-                  IMAGE_TAG: candidate
-                  IMAGE_CACHE_DIR: ${{ runner.temp }}/image-cache
-              run: |
-                  install -d -m 777 "$IMAGE_CACHE_DIR"
-                  docker compose up -d --wait --wait-timeout 120 app
             - uses: ./.github/actions/setup-bun
-            - name: Smoke test
+            - run: bun run build
               env:
-                  SMOKE_BASE_URL: http://127.0.0.1:3002
-              run: bun run test:smoke
-            - name: Candidate logs
-              if: failure()
+                  NEXT_PUBLIC_GIT_SHA: ${{ github.sha }}
+                  NEXT_PUBLIC_GLITCHTIP_DSN: ${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
+            - name: Smoke test the static build
               env:
-                  IMAGE_TAG: candidate
-              run: docker compose logs app
-            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-              if: github.ref == 'refs/heads/main'
+                  SMOKE_BASE_URL: http://127.0.0.1:3000
+              run: |
+                  bun run start &
+                  timeout 30 bash -c 'until curl -fsS -o /dev/null "$SMOKE_BASE_URL"; do sleep 1; done'
+                  bun run test:smoke
+            - if: github.event_name != 'pull_request'
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
-                  registry: ghcr.io
-                  username: ${{ github.actor }}
-                  password: ${{ secrets.GITHUB_TOKEN }}
-            - name: Push the SHA tag
-              if: github.ref == 'refs/heads/main'
-              run: docker push "$IMAGE:$GITHUB_SHA"
+                  name: site
+                  path: out
+                  retention-days: 1
+                  if-no-files-found: error
 
     lighthouse:
         if: ${{ github.event_name == 'pull_request' }}
         uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@fc73d906893aed3273209305e884180db9421992 # v4.6.0
         with:
             node-version-file: .node-version
+            output-path: out
 
     visual:
         if: ${{ github.event_name == 'pull_request' }}
@@ -100,7 +62,7 @@ jobs:
 
     check:
         if: always()
-        needs: [gate, image, lighthouse, visual]
+        needs: [gate, smoke, lighthouse, visual]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:

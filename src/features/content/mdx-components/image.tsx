@@ -1,7 +1,7 @@
 import type { ImgHTMLAttributes } from 'react'
 
 import { cn } from 'cn'
-import Image from 'next/image'
+import ExportedImage from 'next-image-export-optimizer'
 
 import {
     CONTENT_IMAGE_MAX_HEIGHT_CLASS,
@@ -40,9 +40,10 @@ export function Img({
     }
 
     return (
-        <Image
+        <ExportedImage
             alt={alt}
             height={h}
+            placeholder="empty"
             src={src}
             width={w}
             {...priorityProps}

@@ -49,3 +49,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     return [...staticRoutes, ...projectRoutes, ...postRoutes]
 }
+
+export const dynamic = 'force-static'

@@ -18,39 +18,6 @@ async function html(path: string): Promise<string> {
 }
 
 describe('home', () => {
-    test('serves the security headers and hides the framework', async () => {
-        const res = await get('/')
-        expect(res.status).toBe(200)
-        for (const header of [
-            'content-security-policy',
-            'permissions-policy',
-            'referrer-policy',
-            'strict-transport-security',
-            'x-content-type-options',
-        ]) {
-            expect(res.headers.has(header)).toBe(true)
-        }
-        expect(res.headers.has('x-powered-by')).toBe(false)
-    })
-
-    test('the CSP is the production one, not the dev one', async () => {
-        const csp =
-            (await get('/')).headers.get('content-security-policy') ?? ''
-        expect(csp).not.toContain('unsafe-eval')
-        expect(csp).not.toContain('ws:')
-        expect(csp).toContain('upgrade-insecure-requests')
-        expect(csp).toContain("form-action 'none'")
-        expect(csp).toContain("frame-ancestors 'none'")
-    })
-
-    test('the CSP lets the browser reach only the GlitchTip ingest path', async () => {
-        const csp =
-            (await get('/')).headers.get('content-security-policy') ?? ''
-        expect(csp).toContain(
-            "connect-src 'self' https://errors.webgooh.tech/api/"
-        )
-    })
-
     test('server-renders the terminal output visible', async () => {
         const page = await html('/')
         expect(page).toContain('<h1')
@@ -71,13 +38,9 @@ test.each(['/', '/about', '/blog'])(
 )
 
 test.each(['/blog/__smoke__', '/projects/__smoke__'])(
-    'unknown slug %s is a 404 that no cache keeps',
+    'unknown slug %s is a 404',
     async path => {
-        const res = await get(path)
-        expect(res.status).toBe(404)
-        expect(res.headers.get('cache-control') ?? '').not.toMatch(
-            /s-maxage|public/
-        )
+        expect((await get(path)).status).toBe(404)
     }
 )
 
@@ -92,53 +55,13 @@ test('detail pages preload at most one image (the LCP candidate)', async () => {
 })
 
 test('feed.xml is RSS', async () => {
-    const res = await get('/feed.xml')
-    expect(res.status).toBe(200)
-    expect(res.headers.get('content-type')).toContain('rss')
-})
-
-test('now-playing degrades to idle without credentials', async () => {
-    const res = await get('/api/now-playing')
-    expect(res.status).toBe(200)
-    const body: unknown = await res.json()
-    expect(body).toMatchObject({ isPlaying: expect.any(Boolean) })
+    expect(await html('/feed.xml')).toContain('<rss')
 })
 
 const COVER = '/images/projects/bishy/cover.webp'
 
-test('content images are served by the app itself', async () => {
+test('content images ship with the site', async () => {
     const res = await get(COVER)
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('image/webp')
-})
-
-test('the image optimizer rejects cache-busting query strings', async () => {
-    const query = new URLSearchParams({
-        q: '75',
-        url: `${COVER}?cb=1`,
-        w: '640',
-    })
-    expect((await get(`/_next/image?${query}`)).status).toBe(400)
-})
-
-test('the image optimizer rejects a remote host', async () => {
-    const query = new URLSearchParams({
-        q: '75',
-        url: `https://example.com${COVER}`,
-        w: '640',
-    })
-    expect((await get(`/_next/image?${query}`)).status).toBe(400)
-})
-
-test('the image optimizer admits a content image', async () => {
-    const query = new URLSearchParams({ q: '75', url: COVER, w: '640' })
-    const res = await get(`/_next/image?${query}`)
-    expect(res.status).toBe(200)
-    expect(res.headers.get('content-type')).toContain('image/')
-})
-
-test('legacy paths still redirect, permanently', async () => {
-    const page = await fetch(new URL('/bio', base), { redirect: 'manual' })
-    expect(page.status).toBe(308)
-    expect(page.headers.get('location')).toBe('/about')
 })

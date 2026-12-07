@@ -1,77 +1,21 @@
 import type { NextConfig } from 'next'
 
-const glitchtipIngest = 'https://errors.webgooh.tech/api/'
-
-const isDev = process.env.NODE_ENV === 'development'
-
-const contentSecurityPolicy = [
-    "default-src 'self'",
-
-    `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${isDev ? " 'unsafe-eval'" : ''}`,
-    "style-src 'self' 'unsafe-inline'",
-
-    "img-src 'self' data:",
-    "font-src 'self'",
-    `connect-src 'self' ${glitchtipIngest}${isDev ? ' ws:' : ''}`,
-    "manifest-src 'self'",
-    "object-src 'none'",
-
-    "frame-src 'none'",
-    "worker-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-    "frame-ancestors 'none'",
-    ...(isDev ? [] : ['upgrade-insecure-requests']),
-].join('; ')
-
-const securityHeaders = [
-    { key: 'Content-Security-Policy', value: contentSecurityPolicy },
-
-    { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
-    { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-    {
-        key: 'Permissions-Policy',
-        value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
-    },
-]
-
 const nextConfig: NextConfig = {
-    async headers() {
-        return [{ headers: securityHeaders, source: '/:path*' }]
+    env: {
+        nextImageExportOptimizer_exportFolderName: 'optimized-images',
+        nextImageExportOptimizer_exportFolderPath: 'out',
+        nextImageExportOptimizer_generateAndUseBlurImages: 'false',
+        nextImageExportOptimizer_imageFolderPath: 'public/images',
+        nextImageExportOptimizer_quality: '75',
+        nextImageExportOptimizer_remoteImageCacheTTL: '0',
+        nextImageExportOptimizer_storePicturesInWEBP: 'true',
     },
     images: {
         deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-
-        maximumDiskCacheSize: 500_000_000,
-
-        minimumCacheTTL: 2_678_400,
+        loader: 'custom',
     },
-
-    output: 'standalone',
-    poweredByHeader: false,
-    async redirects() {
-        return [
-            { destination: '/about', permanent: true, source: '/bio' },
-            { destination: '/about', permanent: true, source: '/stack' },
-            { destination: '/projects', permanent: true, source: '/portfolio' },
-            {
-                destination: '/projects',
-                permanent: true,
-                source: '/portfolio/portfolio-site',
-            },
-            {
-                destination: '/projects',
-                permanent: true,
-                source: '/portfolio/portfolio-site-old',
-            },
-            {
-                destination: '/projects/:slug',
-                permanent: true,
-                source: '/portfolio/:slug',
-            },
-        ]
-    },
+    output: 'export',
+    transpilePackages: ['next-image-export-optimizer'],
 }
 
 export default nextConfig

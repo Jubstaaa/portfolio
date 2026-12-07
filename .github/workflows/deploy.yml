@@ -4,30 +4,18 @@ on:
     push:
         branches: [main]
     workflow_dispatch:
-        inputs:
-            image_tag:
-                description: 'Rollback: redeploy an existing image by its full 40-char commit SHA. Empty builds and deploys HEAD.'
-                required: false
-                default: ''
-                type: string
 
 permissions:
     contents: read
 
-env:
-    IMAGE: ghcr.io/jubstaaa/portfolio
-
 jobs:
     ci:
-        if: ${{ !inputs.image_tag }}
         uses: ./.github/workflows/ci.yml
         permissions:
             contents: read
-            packages: write
 
     deploy:
         needs: ci
-        if: ${{ !cancelled() && (inputs.image_tag || needs.ci.result == 'success') }}
         runs-on: ubuntu-latest
         timeout-minutes: 10
         environment:
@@ -36,31 +24,22 @@ jobs:
         concurrency:
             group: production-deploy
             cancel-in-progress: false
-        permissions:
-            contents: read
-            packages: write
-        env:
-            IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
         steps:
-            - name: Validate tag and confirm the image exists
-              run: |
-                  [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::image_tag must be a full 40-char commit SHA"; exit 1; }
-                  docker buildx imagetools inspect "$IMAGE:$IMAGE_TAG" > /dev/null
-            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
               with:
-                  registry: ghcr.io
-                  username: ${{ github.actor }}
-                  password: ${{ secrets.GITHUB_TOKEN }}
+                  name: site
+                  path: out
             - uses: Jubstaaa/deploy-actions/ssh@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: ${{ secrets.DO_USER }}
                   key: ${{ secrets.DO_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/compose@fc73d906893aed3273209305e884180db9421992 # v4.6.0
+            - uses: Jubstaaa/deploy-actions/static@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
-                  image: ${{ env.IMAGE }}
-                  tag: ${{ env.IMAGE_TAG }}
+                  source-dir: out
+                  release: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+                  health-url: https://ilkerbalcilar.com/
             - name: Purge Cloudflare cache
               env:
                   CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}

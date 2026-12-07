@@ -34,8 +34,3 @@ test('reports a client render error', () => {
     reportRenderError(error)
     expect(captureException).toHaveBeenCalledWith(error)
 })
-
-test('does not report again an error the server already reported', () => {
-    reportRenderError(Object.assign(new Error('boom'), { digest: '42' }))
-    expect(captureException).not.toHaveBeenCalled()
-})
