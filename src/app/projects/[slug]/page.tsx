@@ -7,6 +7,7 @@ import {
     getAdjacent,
     getAllProjects,
     getProjectBySlug,
+    getRepoStars,
     site,
 } from '@/features/content/content'
 import { ContentDetail } from '@/features/content/content-detail'
@@ -43,6 +44,7 @@ export default async function ProjectDetailPage({
     if (!project) notFound()
 
     const cover = project.images[0]
+    const stars = project.repo ? getRepoStars(project.repo) : undefined
     const { next, prev } = getAdjacent(
         getAllProjects(),
         project,
@@ -67,6 +69,7 @@ export default async function ProjectDetailPage({
                         {project.repo ? (
                             <ExternalLink href={project.repo} showArrow>
                                 source
+                                {stars ? ` ★ ${stars}` : null}
                             </ExternalLink>
                         ) : null}
                     </div>
