@@ -17,7 +17,7 @@ env:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@7db1778f94f7dda4ab76f8658bf06bb2e312a51f # v4.4.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@fc73d906893aed3273209305e884180db9421992 # v4.6.0
         with:
             build: false
             node-version-file: .node-version
@@ -54,7 +54,7 @@ jobs:
                   labels: ${{ steps.meta.outputs.labels }}
                   cache-from: type=gha
                   cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
-            - uses: Jubstaaa/deploy-actions/image-scan@7db1778f94f7dda4ab76f8658bf06bb2e312a51f # v4.4.0
+            - uses: Jubstaaa/deploy-actions/image-scan@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
                   image: ${{ env.IMAGE }}:candidate
             - name: Fetch the production compose file
@@ -88,13 +88,13 @@ jobs:
 
     lighthouse:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@7db1778f94f7dda4ab76f8658bf06bb2e312a51f # v4.4.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@fc73d906893aed3273209305e884180db9421992 # v4.6.0
         with:
             node-version-file: .node-version
 
     visual:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@7db1778f94f7dda4ab76f8658bf06bb2e312a51f # v4.4.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@fc73d906893aed3273209305e884180db9421992 # v4.6.0
         with:
             node-version-file: .node-version
 
