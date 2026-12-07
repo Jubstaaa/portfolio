@@ -180,7 +180,10 @@
        element state — so they stay hand-written here. The focus ring in
        particular has to sit in this layer: @layer base loses to every utility,
        so a lone `outline-none` would have dropped it. */
-    :focus-visible {
+    :focus-visible:not(
+        [data-slot='command-input'],
+        [data-slot='input-group-control']
+    ) {
         outline: 2px solid var(--ring);
         outline-offset: 2px;
     }
