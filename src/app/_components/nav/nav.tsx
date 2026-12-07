@@ -1,8 +1,16 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 
+import { Button } from '@/components/ui/button'
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog'
 import { site } from '@/features/content/content'
 
 import { Logo } from './logo'
@@ -11,21 +19,18 @@ import { ThemeToggle } from './theme-toggle'
 
 export function Nav() {
     const pathname = usePathname()
-    const dialogRef = useRef<HTMLDialogElement>(null)
-    const [open, setOpen] = useState(false)
+    const [openOn, setOpenOn] = useState<null | string>(null)
+    const open = openOn === pathname
 
-    const openMenu = useCallback(() => {
-        dialogRef.current?.showModal()
-        setOpen(true)
-    }, [])
-
+    const onOpenChange = useCallback(
+        (next: boolean) => {
+            setOpenOn(next ? pathname : null)
+        },
+        [pathname]
+    )
     const closeMenu = useCallback(() => {
-        dialogRef.current?.close()
+        setOpenOn(null)
     }, [])
-
-    useEffect(() => {
-        dialogRef.current?.close()
-    }, [pathname])
 
     return (
         <header className="hairline sticky top-0 z-40 border-b backdrop-blur">
@@ -52,65 +57,77 @@ export function Nav() {
 
                 <div className="flex items-center gap-3 md:hidden">
                     <ThemeToggle />
-                    <button
-                        aria-controls="mobile-menu"
-                        aria-expanded={open}
-                        aria-label="Open menu"
-                        className="text-muted-foreground hover:text-foreground transition-token inline-flex h-9 items-center gap-1 text-sm"
-                        onClick={openMenu}
-                        type="button">
-                        <span aria-hidden className="text-accent select-none">
-                            ❯
-                        </span>
-                        menu
-                    </button>
+                    <Dialog onOpenChange={onOpenChange} open={open}>
+                        <DialogTrigger asChild>
+                            <Button
+                                aria-label="Open menu"
+                                className="transition-token gap-1"
+                                variant="ghost">
+                                <span
+                                    aria-hidden
+                                    className="text-accent select-none">
+                                    ❯
+                                </span>
+                                menu
+                            </Button>
+                        </DialogTrigger>
+                        <MobileMenu
+                            onNavigate={closeMenu}
+                            pathname={pathname}
+                        />
+                    </Dialog>
                 </div>
             </div>
+        </header>
+    )
+}
 
-            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- backdrop click only; the native dialog already closes on Escape */}
-            <dialog
-                aria-label="Menu"
-                className="bg-background text-foreground fixed inset-0 m-0 size-full max-h-none max-w-none border-0 p-0 backdrop:bg-black/60"
-                id="mobile-menu"
-                onClick={event => {
-                    if (event.target === dialogRef.current) closeMenu()
-                }}
-                onClose={() => {
-                    setOpen(false)
-                }}
-                ref={dialogRef}>
-                <div className="container-default flex h-14 items-center justify-between border-b">
-                    <Logo />
-                    <button
+function MobileMenu({
+    onNavigate,
+    pathname,
+}: {
+    onNavigate: () => void
+    pathname: string
+}) {
+    return (
+        <DialogContent
+            aria-describedby={undefined}
+            className="bg-background text-foreground data-closed:zoom-out-100 data-open:zoom-in-100 top-0 left-0 block size-full max-w-none translate-x-0 translate-y-0 gap-0 rounded-none p-0 text-base ring-0 sm:max-w-none"
+            showCloseButton={false}>
+            <DialogTitle className="sr-only">Menu</DialogTitle>
+
+            <div className="container-default flex h-14 items-center justify-between border-b">
+                <Logo />
+                <DialogClose asChild>
+                    <Button
                         aria-label="Close menu"
-                        className="text-muted-foreground hover:text-foreground transition-token inline-flex h-9 items-center text-sm"
-                        onClick={closeMenu}
-                        type="button">
+                        className="transition-token gap-0"
+                        variant="ghost">
                         <span
                             aria-hidden
                             className="text-accent mr-1 select-none">
                             ❯
                         </span>
                         close
-                    </button>
-                </div>
-                <nav
-                    aria-label="Primary mobile"
-                    className="container-default py-10">
-                    <ul className="flex flex-col gap-5 text-lg">
-                        {site.nav.map(item => (
-                            <NavItem
-                                href={item.href}
-                                key={item.href}
-                                label={item.label}
-                                onNavigate={closeMenu}
-                                pathname={pathname}
-                                variant="mobile"
-                            />
-                        ))}
-                    </ul>
-                </nav>
-            </dialog>
-        </header>
+                    </Button>
+                </DialogClose>
+            </div>
+            <nav
+                aria-label="Primary mobile"
+                className="container-default py-10">
+                <ul className="flex flex-col gap-5 text-lg">
+                    {site.nav.map(item => (
+                        <NavItem
+                            href={item.href}
+                            key={item.href}
+                            label={item.label}
+                            onNavigate={onNavigate}
+                            pathname={pathname}
+                            variant="mobile"
+                        />
+                    ))}
+                </ul>
+            </nav>
+        </DialogContent>
     )
 }

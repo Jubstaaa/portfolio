@@ -1,12 +1,12 @@
 'use client'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cn } from 'cn'
 import { useRouter } from 'next/navigation'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { TerminalCaret } from '@/components/terminal-block/terminal-caret'
 import { TerminalLine } from '@/components/terminal-block/terminal-line'
-import { cn } from '@/lib/utils'
 
 import { useTerminalSession } from './terminal-session'
 import { useTerminalFocus } from './use-terminal-focus'

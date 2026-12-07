@@ -8,7 +8,7 @@ import { TerminalBlock } from '@/components/terminal-block/terminal-block'
 import { TerminalLine } from '@/components/terminal-block/terminal-line'
 import { TerminalMeta } from '@/components/terminal-block/terminal-meta'
 import { reportRenderError } from '@/lib/glitchtip'
-import { LINK_CLASS } from '@/lib/utils'
+import { LINK_CLASS } from '@/lib/link-class'
 
 interface ErrorPageProps {
     error: unknown

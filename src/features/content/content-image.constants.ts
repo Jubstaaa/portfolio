@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 export const CONTENT_IMAGE_MAX_HEIGHT_CLASS = 'max-h-125'
 

@@ -1,9 +1,10 @@
 'use client'
 
+import { cn } from 'cn'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 import { useHasMounted } from './use-has-mounted'
 
@@ -17,18 +18,15 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
     const isDark = mounted ? resolvedTheme === 'dark' : true
 
     return (
-        <button
+        <Button
             aria-label={
                 isDark ? 'Switch to light theme' : 'Switch to dark theme'
             }
-            className={cn(
-                'hairline text-muted-foreground hover:text-foreground transition-token relative inline-flex size-9 items-center justify-center rounded-md border',
-                className
-            )}
+            className={cn('transition-token', className)}
             onClick={() => {
                 setTheme(isDark ? 'light' : 'dark')
             }}
-            type="button">
+            size="icon">
             <Sun
                 aria-hidden
                 className={cn(
@@ -49,6 +47,6 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
                 )}
                 strokeWidth={1.75}
             />
-        </button>
+        </Button>
     )
 }

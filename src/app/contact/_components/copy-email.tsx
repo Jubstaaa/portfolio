@@ -1,10 +1,13 @@
 'use client'
 
+import { cn } from 'cn'
+
 import type { CopyStatus } from '@/lib/use-copy-to-clipboard'
 
 import { CopyStatusIcon } from '@/components/copy-status-icon'
+import { Button } from '@/components/ui/button'
+import { LINK_CLASS } from '@/lib/link-class'
 import { useCopyToClipboard } from '@/lib/use-copy-to-clipboard'
-import { cn, LINK_CLASS } from '@/lib/utils'
 
 interface CopyEmailProps {
     className?: string
@@ -25,15 +28,15 @@ export function CopyEmail({ className, email }: CopyEmailProps) {
             <a className={LINK_CLASS} href={`mailto:${email}`}>
                 {email}
             </a>
-            <button
+            <Button
                 aria-label={COPY_EMAIL_LABEL[status]}
-                className="hairline text-muted-foreground hover:text-foreground transition-token inline-flex size-7 items-center justify-center rounded border"
+                className="transition-token"
                 onClick={() => {
                     copy(email)
                 }}
-                type="button">
+                size="icon-sm">
                 <CopyStatusIcon status={status} />
-            </button>
+            </Button>
             <span
                 aria-live="polite"
                 className={cn(

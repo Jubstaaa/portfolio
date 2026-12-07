@@ -1,7 +1,9 @@
 import type { AnchorHTMLAttributes } from 'react'
 
+import { cn } from 'cn'
+
 import { ExternalLink } from '@/components/external-link'
-import { cn, LINK_CLASS } from '@/lib/utils'
+import { LINK_CLASS } from '@/lib/link-class'
 
 import { StyledLink } from './styled-link'
 

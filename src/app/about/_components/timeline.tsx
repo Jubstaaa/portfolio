@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 
+import { cn } from 'cn'
+
 import { formatMonth } from '@/lib/format'
-import { cn } from '@/lib/utils'
 
 import { TimelineRow } from './timeline-row'
 

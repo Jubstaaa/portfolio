@@ -1,6 +1,8 @@
 import type { AnchorHTMLAttributes } from 'react'
 
-import { cn, LINK_CLASS } from '@/lib/utils'
+import { cn } from 'cn'
+
+import { LINK_CLASS } from '@/lib/link-class'
 
 interface ExternalLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
     arrowClassName?: string

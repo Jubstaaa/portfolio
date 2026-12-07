@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { cn } from 'cn'
 import Link from 'next/link'
-
-import { cn } from '@/lib/utils'
 
 interface ContentCardProps {
     className?: string
