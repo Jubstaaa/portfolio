@@ -1,23 +1,20 @@
 import { describe, expect, test } from 'bun:test'
 
-import { getLastFmConfig } from './env'
+import { getListenBrainzUser } from './env'
 
-describe('getLastFmConfig', () => {
-    test('returns the pair when both are set', () => {
-        expect(
-            getLastFmConfig({ LASTFM_API_KEY: 'k', LASTFM_USERNAME: 'u' })
-        ).toEqual({ apiKey: 'k', user: 'u' })
+describe('getListenBrainzUser', () => {
+    test('returns the username when set', () => {
+        expect(getListenBrainzUser({ LISTENBRAINZ_USERNAME: ' u ' })).toBe('u')
     })
 
-    test('returns null when neither is set', () => {
-        expect(getLastFmConfig({})).toBeNull()
-        expect(
-            getLastFmConfig({ LASTFM_API_KEY: '', LASTFM_USERNAME: '' })
-        ).toBeNull()
+    test('returns null when unset or empty', () => {
+        expect(getListenBrainzUser({})).toBeNull()
+        expect(getListenBrainzUser({ LISTENBRAINZ_USERNAME: '' })).toBeNull()
     })
 
-    test('throws when only one of the pair is set', () => {
-        expect(() => getLastFmConfig({ LASTFM_API_KEY: 'k' })).toThrow()
-        expect(() => getLastFmConfig({ LASTFM_USERNAME: 'u' })).toThrow()
+    test('throws on a blank value', () => {
+        expect(() =>
+            getListenBrainzUser({ LISTENBRAINZ_USERNAME: '  ' })
+        ).toThrow()
     })
 })

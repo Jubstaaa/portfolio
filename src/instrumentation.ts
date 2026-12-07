@@ -1,13 +1,13 @@
 import * as Sentry from '@sentry/nextjs'
 
-import { getLastFmConfig } from '@/lib/env'
+import { getListenBrainzUser } from '@/lib/env'
 import { initGlitchtip } from '@/lib/glitchtip'
 
 export function register(): void {
     initGlitchtip(process.env.GLITCHTIP_DSN)
-    if (!getLastFmConfig()) {
+    if (!getListenBrainzUser()) {
         console.warn(
-            'now-playing: LASTFM_API_KEY and LASTFM_USERNAME are unset; the widget always reports idle'
+            'now-playing: LISTENBRAINZ_USERNAME is unset; the widget always reports idle'
         )
     }
 }

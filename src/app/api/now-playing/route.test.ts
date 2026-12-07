@@ -10,49 +10,49 @@ import {
 import { delay, http, HttpResponse } from 'msw'
 
 import { getSocialHref } from '@/features/content/content'
-import { resetRecentTracksCache } from '@/features/now-playing/recent-tracks'
+import { resetPlayingNowCache } from '@/features/now-playing/playing-now'
 import { setupMockServer } from '@/test-utils/mock-server'
 
 import { GET } from './route'
 
-const LASTFM = 'https://ws.audioscrobbler.com/2.0/'
+const PLAYING_NOW = 'https://api.listenbrainz.org/1/user/:user/playing-now'
 
 const nowPlaying = {
-    recenttracks: {
-        track: [
+    payload: {
+        count: 1,
+        listens: [
             {
-                '@attr': { nowplaying: 'true' },
-                'artist': { '#text': 'Boards of Canada' },
-                'name': 'Roygbiv',
+                track_metadata: {
+                    artist_name: 'Boards of Canada',
+                    track_name: 'Roygbiv',
+                },
             },
         ],
+        playing_now: true,
     },
 }
 
 const server = setupMockServer()
 
-function lastFm(resolver: Parameters<typeof http.get>[1]) {
-    server.use(http.get(LASTFM, resolver))
+function listenBrainz(resolver: Parameters<typeof http.get>[1]) {
+    server.use(http.get(PLAYING_NOW, resolver))
 }
 
 describe('GET /api/now-playing', () => {
     beforeEach(() => {
-        resetRecentTracksCache()
-        process.env.LASTFM_API_KEY = 'key'
-        process.env.LASTFM_USERNAME = 'user'
+        resetPlayingNowCache()
+        process.env.LISTENBRAINZ_USERNAME = 'user'
         spyOn(console, 'error').mockImplementation(() => undefined)
         spyOn(console, 'warn').mockImplementation(() => undefined)
     })
 
     afterEach(() => {
         mock.restore()
-        delete process.env.LASTFM_API_KEY
-        delete process.env.LASTFM_USERNAME
+        delete process.env.LISTENBRAINZ_USERNAME
     })
 
-    test('is idle without credentials and never calls Last.fm', async () => {
-        delete process.env.LASTFM_API_KEY
-        delete process.env.LASTFM_USERNAME
+    test('is idle without a username and never calls ListenBrainz', async () => {
+        delete process.env.LISTENBRAINZ_USERNAME
         const requests = mock()
         server.events.on('request:start', requests)
         expect(await (await GET()).json()).toEqual({ isPlaying: false })
@@ -62,7 +62,7 @@ describe('GET /api/now-playing', () => {
     })
 
     test('returns the playing track with the Spotify profile from socials', async () => {
-        lastFm(() => HttpResponse.json(nowPlaying))
+        listenBrainz(() => HttpResponse.json(nowPlaying))
         expect(await (await GET()).json()).toMatchObject({
             artist: 'Boards of Canada',
             isPlaying: true,
@@ -72,41 +72,42 @@ describe('GET /api/now-playing', () => {
     })
 
     test('is idle on an upstream error status', async () => {
-        lastFm(() => new HttpResponse(null, { status: 503 }))
+        listenBrainz(() => new HttpResponse(null, { status: 503 }))
         const res = await GET()
         expect(res.status).toBe(200)
         expect(await res.json()).toEqual({ isPlaying: false })
     })
 
     test('does not cache a degraded answer', async () => {
-        lastFm(() => HttpResponse.error())
+        listenBrainz(() => HttpResponse.error())
         expect((await GET()).headers.get('cache-control')).toBe('no-store')
 
-        resetRecentTracksCache()
-        delete process.env.LASTFM_API_KEY
-        delete process.env.LASTFM_USERNAME
+        resetPlayingNowCache()
+        delete process.env.LISTENBRAINZ_USERNAME
         expect((await GET()).headers.get('cache-control')).toBe('no-store')
     })
 
     test('caches a real answer for the polling window', async () => {
-        lastFm(() => HttpResponse.json(nowPlaying))
+        listenBrainz(() => HttpResponse.json(nowPlaying))
         expect((await GET()).headers.get('cache-control')).toContain('s-maxage')
     })
 
     test('is idle when the network fails', async () => {
-        lastFm(() => HttpResponse.error())
+        listenBrainz(() => HttpResponse.error())
         const res = await GET()
         expect(res.status).toBe(200)
         expect(await res.json()).toEqual({ isPlaying: false })
     })
 
     test('is idle on a body that is not JSON', async () => {
-        lastFm(() => HttpResponse.text('<html>'))
+        listenBrainz(() => HttpResponse.text('<html>'))
         expect(await (await GET()).json()).toEqual({ isPlaying: false })
     })
 
-    test('logs and degrades when Last.fm changes its payload', async () => {
-        lastFm(() => HttpResponse.json({ error: 6, message: 'User not found' }))
+    test('logs and degrades when ListenBrainz changes its payload', async () => {
+        listenBrainz(() =>
+            HttpResponse.json({ code: 404, error: 'Cannot find user: user' })
+        )
         expect(await (await GET()).json()).toEqual({ isPlaying: false })
         expect(console.error).toHaveBeenCalled()
     })
@@ -114,7 +115,7 @@ describe('GET /api/now-playing', () => {
     test(
         'gives up on a hanging upstream instead of holding the request',
         async () => {
-            lastFm(async () => {
+            listenBrainz(async () => {
                 await delay('infinite')
                 return HttpResponse.json(nowPlaying)
             })
@@ -126,7 +127,7 @@ describe('GET /api/now-playing', () => {
     test('dedupes polls inside the window to one upstream call', async () => {
         const requests = mock()
         server.events.on('request:start', requests)
-        lastFm(() => HttpResponse.json(nowPlaying))
+        listenBrainz(() => HttpResponse.json(nowPlaying))
 
         const first = await (await GET()).json()
         const second = await (await GET()).json()
@@ -136,8 +137,8 @@ describe('GET /api/now-playing', () => {
         server.events.removeAllListeners()
     })
 
-    test('keeps the credentialed URL out of the Next fetch cache', async () => {
-        lastFm(() => HttpResponse.json(nowPlaying))
+    test('keeps the upstream call out of the Next fetch cache', async () => {
+        listenBrainz(() => HttpResponse.json(nowPlaying))
         const fetchSpy = spyOn(globalThis, 'fetch')
         await GET()
         const init = fetchSpy.mock.calls[0]?.[1]
@@ -146,13 +147,13 @@ describe('GET /api/now-playing', () => {
     })
 
     test('is idle rather than OOM when the upstream body is unbounded', async () => {
-        lastFm(() => HttpResponse.text('x'.repeat(128 * 1024)))
+        listenBrainz(() => HttpResponse.text('x'.repeat(128 * 1024)))
         expect(await (await GET()).json()).toEqual({ isPlaying: false })
         expect(console.error).toHaveBeenCalled()
     })
 
     test('refuses a body whose declared length is over the cap', async () => {
-        lastFm(
+        listenBrainz(
             () =>
                 new HttpResponse(JSON.stringify(nowPlaying), {
                     headers: { 'content-length': String(1024 * 1024) },
@@ -165,7 +166,7 @@ describe('GET /api/now-playing', () => {
     test('remembers a failure so a down upstream is not hit on every poll', async () => {
         const requests = mock()
         server.events.on('request:start', requests)
-        lastFm(() => new HttpResponse(null, { status: 503 }))
+        listenBrainz(() => new HttpResponse(null, { status: 503 }))
 
         expect(await (await GET()).json()).toEqual({ isPlaying: false })
         expect(await (await GET()).json()).toEqual({ isPlaying: false })
@@ -177,7 +178,7 @@ describe('GET /api/now-playing', () => {
     test('shares one upstream call between concurrent requests', async () => {
         const requests = mock()
         server.events.on('request:start', requests)
-        lastFm(async () => {
+        listenBrainz(async () => {
             await delay(20)
             return HttpResponse.json(nowPlaying)
         })

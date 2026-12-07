@@ -10,7 +10,7 @@ flowchart LR
     next --> image[Docker image on GHCR]
     image -->|compose, forced command| container[Container on the droplet]
     visitor[Visitor] --> cf[Cloudflare cache] --> caddy[Shared Caddy] --> container
-    container --> lastfm[Last.fm now playing]
+    container --> lb[ListenBrainz now playing]
     container --> gt[GlitchTip]
 ```
 
@@ -34,13 +34,12 @@ bun dev
 
 Locally in `.env.local` (see `.env.example`); on the droplet in `/opt/portfolio/.env`, rendered from Infisical.
 
-| Variable                    | When    | Purpose                                                                                                         |
-| --------------------------- | ------- | --------------------------------------------------------------------------------------------------------------- |
-| `LASTFM_API_KEY`            | runtime | Last.fm key for `/api/now-playing`; unset, the widget reports idle. Setting only one of the pair fails startup. |
-| `LASTFM_USERNAME`           | runtime | Last.fm user whose current track is shown                                                                       |
-| `GLITCHTIP_DSN`             | runtime | Server-side error reports; unset, nothing is sent                                                               |
-| `NEXT_PUBLIC_GLITCHTIP_DSN` | build   | Browser error reports, inlined by the Docker build from the repository variable                                 |
-| `NEXT_PUBLIC_GIT_SHA`       | build   | The error-tracking release; CI passes the commit SHA                                                            |
+| Variable                    | When    | Purpose                                                                                        |
+| --------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `LISTENBRAINZ_USERNAME`     | runtime | ListenBrainz user whose current track `/api/now-playing` shows; unset, the widget reports idle |
+| `GLITCHTIP_DSN`             | runtime | Server-side error reports; unset, nothing is sent                                              |
+| `NEXT_PUBLIC_GLITCHTIP_DSN` | build   | Browser error reports, inlined by the Docker build from the repository variable                |
+| `NEXT_PUBLIC_GIT_SHA`       | build   | The error-tracking release; CI passes the commit SHA                                           |
 
 ## Usage
 
