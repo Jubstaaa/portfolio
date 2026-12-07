@@ -32,7 +32,8 @@
         "optimize:images": "bun scripts/optimize-images.ts",
         "velite": "velite build",
         "velite:watch": "velite build --watch",
-        "lighthouse": "lhci autorun"
+        "lighthouse": "lhci autorun",
+        "test:edge": "bun test ./e2e/edge.smoke.ts"
     },
     "dependencies": {
         "@jubstaa/glitchtip": "^1.0.0",
