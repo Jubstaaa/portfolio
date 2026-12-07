@@ -17,6 +17,7 @@ All content is files in `content/`, validated by Zod in `velite.config.ts` at bu
 - The design is terminal-flavoured: the self-hosted Hermit font everywhere, OKLCH tokens in `src/styles/tokens.css`, dark by default, CSS-only motion, and `prefers-reduced-motion` zeroes every duration token in one place.
 - Content images live in `public/images/` in git and are referenced root-relative; anything outside `/images/` fails the build.
 - Images are resized into WebP variants at build time by [next-image-export-optimizer](https://github.com/niels-io/next-image-export-optimizer), so `srcset` works without an image server.
+- Search is [Pagefind](https://pagefind.app): `pagefind --site out` indexes the post and project pages after the build, and the ⌘K dialog and the terminal's `search` command query that static index in the browser. It needs `'wasm-unsafe-eval'` in the CSP and a build, so it is empty under `bun dev`.
 - HTML is cached at the Cloudflare edge until each deploy purges it.
 - Browser errors go to GlitchTip through `@sentry/nextjs` with the privacy options of [`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip). The CSP in Caddy allows only `https://errors.webgooh.tech/api/`.
 

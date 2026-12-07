@@ -30,6 +30,7 @@ test('the CSP reaches only GlitchTip', async () => {
     expect(csp).toContain(
         "connect-src 'self' https://errors.webgooh.tech/api/;"
     )
+    expect(csp).toContain("'wasm-unsafe-eval'")
     expect(csp).toContain("frame-ancestors 'none'")
     expect(csp).toContain("form-action 'none'")
     expect(csp).toContain('upgrade-insecure-requests')
