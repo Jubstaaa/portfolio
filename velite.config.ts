@@ -152,33 +152,6 @@ const stacks = defineCollection({
     }),
 })
 
-const github = defineCollection({
-    name: 'GitHub',
-    pattern: 'data/github.json',
-    schema: s.object({
-        contributions: s.array(
-            s.object({
-                count: s.number(),
-                date: s.isodate(),
-                level: s.number().int().min(0).max(4),
-            })
-        ),
-        login: s.string(),
-        repos: s.array(
-            s.object({
-                description: s.string(),
-                language: s.string(),
-                name: s.string(),
-                pushedAt: s.isodate(),
-                stars: s.number(),
-                url: s.string().url(),
-            })
-        ),
-        totalContributions: s.number(),
-    }),
-    single: true,
-})
-
 const socials = defineCollection({
     name: 'Social',
     pattern: 'data/socials.json',
@@ -192,7 +165,6 @@ export default defineConfig({
     collections: {
         education,
         experiences,
-        github,
         posts,
         projects,
         site,
