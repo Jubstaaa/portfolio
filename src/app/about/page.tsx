@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { Education } from '@/app/about/_components/education'
 import { Experience } from '@/app/about/_components/experience'
+import { GithubActivity } from '@/app/about/_components/github-activity'
 import { Skills } from '@/app/about/_components/skills'
 import { Stacks } from '@/app/about/_components/stacks'
 import { PathBar } from '@/components/path-bar'
@@ -62,6 +63,7 @@ export default function AboutPage() {
                 <Education />
                 <Skills />
                 <Stacks />
+                <GithubActivity />
             </section>
         </>
     )
