@@ -1,6 +1,10 @@
-import { z } from 'zod'
+import * as z from 'zod/mini'
 
-import type { NowPlayingPayload } from './now-playing.schema'
+import type { NowPlayingPayload } from './now-playing.types'
+
+const LISTENBRAINZ_USER = 'jubstaa'
+
+export const PLAYING_NOW_URL = `https://api.listenbrainz.org/1/user/${LISTENBRAINZ_USER}/playing-now`
 
 export type NowPlayingTrack = Omit<
     Extract<NowPlayingPayload, { isPlaying: true }>,

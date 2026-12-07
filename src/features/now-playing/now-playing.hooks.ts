@@ -1,14 +1,24 @@
 import { useQuery } from '@tanstack/react-query'
 
-import type { NowPlayingPayload } from './now-playing.schema'
+import { getSocialHref } from '@/features/content/content'
+
+import type { NowPlayingPayload } from './now-playing.types'
+
+import { parsePlayingNow, PLAYING_NOW_URL } from './listen-brainz'
+
+const SPOTIFY_PROFILE_URL = getSocialHref('Spotify')
+
+const UPSTREAM_TIMEOUT_MS = 3000
 
 export async function fetchNowPlaying(): Promise<NowPlayingPayload> {
     try {
-        const res = await fetch('/api/now-playing')
+        const res = await fetch(PLAYING_NOW_URL, {
+            signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+        })
         if (!res.ok) throw new Error(`now-playing: HTTP ${res.status}`)
 
-        const { nowPlayingPayloadSchema } = await import('./now-playing.schema')
-        return nowPlayingPayloadSchema.parse(await res.json())
+        const track = parsePlayingNow(await res.json())
+        return track.isPlaying ? { ...track, url: SPOTIFY_PROFILE_URL } : track
     } catch (error) {
         console.error('now-playing: request failed', error)
         throw error

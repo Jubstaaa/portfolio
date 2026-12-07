@@ -1,5 +1,5 @@
 import { cn } from 'cn'
-import Image from 'next/image'
+import ExportedImage from 'next-image-export-optimizer'
 
 import {
     CONTENT_IMAGE_CLASS,
@@ -25,10 +25,11 @@ export function ContentImage({
     width,
 }: ContentImageProps) {
     return (
-        <Image
+        <ExportedImage
             alt={alt}
             className={cn(CONTENT_IMAGE_CLASS, className)}
             height={height}
+            placeholder="empty"
             {...(lcpCandidate ? LCP_IMAGE_PROPS : {})}
             sizes={CONTENT_IMAGE_SIZES}
             src={src}

@@ -52,3 +52,6 @@ next-env.d.ts
 .playwright-mcp/
 .mcp.json
 .lighthouseci
+
+public/images/**/optimized-images/
+public/images/next-image-export-optimizer-hashes.json

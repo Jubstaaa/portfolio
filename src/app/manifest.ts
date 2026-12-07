@@ -18,3 +18,5 @@ export default function manifest(): MetadataRoute.Manifest {
         theme_color: '#0a0a0f',
     }
 }
+
+export const dynamic = 'force-static'

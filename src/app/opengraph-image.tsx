@@ -11,3 +11,5 @@ export default function HomeOgImage() {
 export const size = { height: 630, width: 1200 }
 export const contentType = 'image/jpeg'
 export const alt = site.title
+
+export const dynamic = 'force-static'
