@@ -3,8 +3,6 @@ import {
     type Education,
     type Experience,
     experiences,
-    github,
-    type GitHub,
     type Post,
     posts,
     type Project,
@@ -17,8 +15,8 @@ import {
     stacks,
 } from '#site/content'
 
-export { github, site, socials }
-export type { Education, Experience, GitHub, Post, Project, Skill, Stack }
+export { site, socials }
+export type { Education, Experience, Post, Project, Skill, Stack }
 
 export function getAllProjects(): Project[] {
     return projects.toSorted((a, b) => {
@@ -83,15 +81,6 @@ export function getEducationSorted(): Education[] {
 
 export function getExperiencesSorted(): Experience[] {
     return experiences.toSorted(byRecency)
-}
-
-export function getRecentRepos(count: number): typeof github.repos {
-    return github.repos.slice(0, count)
-}
-
-export function getRepoStars(repoUrl: string): number | undefined {
-    const url = repoUrl.toLowerCase()
-    return github.repos.find(repo => repo.url.toLowerCase() === url)?.stars
 }
 
 export function getSkillsByCategory(): Partial<

@@ -18,7 +18,6 @@ All content is files in `content/`, validated by Zod in `velite.config.ts` at bu
 - Content images live in `public/images/` in git and are referenced root-relative; anything outside `/images/` fails the build.
 - Images are resized into WebP variants at build time by [next-image-export-optimizer](https://github.com/niels-io/next-image-export-optimizer), so `srcset` works without an image server.
 - Search is [Pagefind](https://pagefind.app): `pagefind --site out` indexes the post and project pages after the build, and the ⌘K dialog and the terminal's `search` command query that static index in the browser. It needs `'wasm-unsafe-eval'` in the CSP and a build, so it is empty under `bun dev`.
-- The GitHub activity on the about page and the stars on project pages come from `content/data/github.json`, a committed snapshot. Every Monday `github-sync.yml` runs `bun run sync:github` (the GraphQL API with the workflow token) and opens an auto-merging pull request when the data changed, so the build stays offline.
 - HTML is cached at the Cloudflare edge until each deploy purges it.
 - Browser errors go to GlitchTip through `@sentry/nextjs` with the privacy options of [`@jubstaa/glitchtip`](https://www.npmjs.com/package/@jubstaa/glitchtip). The CSP in Caddy allows only `https://errors.webgooh.tech/api/`.
 
