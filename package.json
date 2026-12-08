@@ -33,7 +33,8 @@
         "velite": "velite build",
         "velite:watch": "velite build --watch",
         "lighthouse": "lhci autorun",
-        "test:edge": "bun test ./e2e/edge.smoke.ts"
+        "test:edge": "bun test ./e2e/edge.smoke.ts",
+        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
     },
     "dependencies": {
         "@jubstaa/glitchtip": "^1.0.0",
@@ -75,6 +76,7 @@
         "hast-util-shift-heading": "^4.0.0",
         "jscpd": "^5.4.3",
         "knip": "^6.46.1",
+        "lefthook": "^2.3.2",
         "pagefind": "1.6.0",
         "prettier": "^3.10.1",
         "prettier-plugin-tailwindcss": "^0.8.1",
@@ -91,6 +93,7 @@
         "velite": "^0.4.0"
     },
     "trustedDependencies": [
+        "lefthook",
         "unrs-resolver"
     ],
     "overrides": {
