@@ -32,13 +32,13 @@ jobs:
               with:
                   name: site
                   path: out
-            - uses: Jubstaaa/deploy-actions/ssh@5b8769e67341a3f5ff31b0df0aea22be112f1adf # v4.9.2
+            - uses: Jubstaaa/deploy-actions/ssh@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: ${{ secrets.DO_USER }}
                   key: ${{ secrets.DO_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/static@5b8769e67341a3f5ff31b0df0aea22be112f1adf # v4.9.2
+            - uses: Jubstaaa/deploy-actions/static@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
               with:
                   source-dir: out
                   release: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
