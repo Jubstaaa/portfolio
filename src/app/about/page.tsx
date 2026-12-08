@@ -46,9 +46,10 @@ export default function AboutPage() {
                             company&apos;s React component library.
                         </p>
                         <p>
-                            I like the infra side too: my own projects run as
-                            Dockerized apps on a DigitalOcean droplet behind
-                            Caddy, shipped through GitHub Actions.
+                            I like the infra side too: most of my projects run
+                            as containers on a DigitalOcean droplet behind a
+                            Cloudflare Tunnel, shipped with Kamal from GitHub
+                            Actions.
                         </p>
                         <p>
                             In my spare time I build open-source developer tools

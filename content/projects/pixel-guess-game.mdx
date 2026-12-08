@@ -81,7 +81,7 @@ The iOS app is published as **Pixel Guess**.
 
 - **Shared logic, not shared UI.** Both apps import types and game rules from `packages/shared`, then build their own interfaces against the platform they run on rather than forcing one component tree across web and native.
 - **Image pipeline in the shared package.** `sharp` processes source art and `@aws-sdk/client-s3` uploads it to a DigitalOcean Spaces bucket, with `p-queue` and `p-retry` keeping batch runs bounded and recoverable.
-- **Static deployment.** The web build is plain files behind Caddy on a DigitalOcean droplet — no Node process, since there is no server-side work to do.
+- **Static deployment.** The web build is plain files in an unprivileged nginx container, deployed with Kamal to a DigitalOcean droplet — no Node process, since there is no server-side work to do.
 
 ---
 

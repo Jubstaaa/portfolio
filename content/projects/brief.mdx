@@ -16,7 +16,8 @@ stack:
         'DigitalOcean Gradient',
         'DigitalOcean Spaces',
         'GitHub Actions',
-        'Caddy',
+        'Kamal',
+        'Cloudflare Tunnel',
     ]
 highlights:
     - 'Model chosen by measurement, not by reading model cards — seven candidates run against real pull requests, scored on latency, schema conformance and Turkish output quality'
@@ -98,7 +99,7 @@ Those patterns live on that repository's own config rather than the shared list 
 
 - **Content is JSON, prose inside it is Markdown.** Each run writes one `weeks/<week>.json` to a Spaces bucket. The `headline`, `detail` and `action` fields hold small Markdown fragments — inline code, bold — rendered through `react-markdown` with GFM and syntax highlighting.
 - **The build needs no credentials.** Objects are public-read, so `next build` fetches them with a plain `fetch`, prerenders every framework and week, and emits a static export.
-- **No container, deliberately.** The whole site is 1.4 MB of files, so Caddy serves them straight off disk. A container would have added a second web server to do that job on a box with under 300 MB of RAM to spare.
+- **A container that costs almost nothing.** The whole site is 1.4 MB of files in an unprivileged nginx container capped at 32 MB, deployed with Kamal like every other app on the droplet. Cloudflare caches the HTML at the edge, and each deploy purges it.
 - **Two workflows.** A push to `main` builds and ships without regenerating anything, so a code change costs no inference. The Tuesday cron publishes that week's JSON and then calls the same deploy workflow.
 - **Zod validates every model response.** A reply that misses the schema throws with the offending field named, rather than reaching a page.
 - **SEO is generated, not hand-maintained.** Sitemap, per-framework RSS, canonicals, JSON-LD and a per-week OG image all derive from the same config the routes do.
