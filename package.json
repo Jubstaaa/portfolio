@@ -58,7 +58,7 @@
         "zustand": "^5.1.0"
     },
     "devDependencies": {
-        "@jubstaa/config": "3.21.1",
+        "@jubstaa/config": "3.21.2",
         "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.5",
