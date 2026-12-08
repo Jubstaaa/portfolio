@@ -8,11 +8,11 @@ Personal site and MDX blog at [ilkerbalcilar.com](https://ilkerbalcilar.com).
 flowchart LR
     content[content/*.mdx and *.json] -->|velite, Zod| next[Next.js 16 static export]
     next -->|Docker image, Kamal| nginx
-    visitor[Visitor] --> cf[Cloudflare cache] --> caddy[Shared Caddy] --> nginx[nginx image, Kamal]
+    visitor[Visitor] --> cf[Cloudflare cache] --> tunnel["Cloudflare Tunnel (cloudflared on the host)"] --> proxy[kamal-proxy on 127.0.0.1:3100] --> nginx[nginx image, Kamal]
     browser[Visitor's browser] --> gt[GlitchTip]
 ```
 
-All content is files in `content/`, validated by Zod in `velite.config.ts` at build time, so a broken entry or a missing image fails the build. The site is a Next.js static export served by an unprivileged nginx image (`nginx.conf`: the security headers, the CSP, the legacy redirects, the OG image type, hashed `/_next/static/` cached for a year and everything else revalidated) behind the droplet's shared Caddy, which accepts only Cloudflare IPs (in [webgooh-proxy](https://github.com/Jubstaaa/webgooh-proxy)). There is no server code.
+All content is files in `content/`, validated by Zod in `velite.config.ts` at build time, so a broken entry or a missing image fails the build. The site is a Next.js static export served by an unprivileged nginx image (`nginx.conf`: the security headers, the CSP, the legacy redirects, the OG image type, hashed `/_next/static/` cached for a year and everything else revalidated) behind kamal-proxy on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel (cloudflared on the host). There is no server code.
 
 - The design is terminal-flavoured: the self-hosted Hermit font everywhere, OKLCH tokens in `src/styles/tokens.css`, dark by default, CSS-only motion, and `prefers-reduced-motion` zeroes every duration token in one place.
 - Content images live in `public/images/` in git and are referenced root-relative; anything outside `/images/` fails the build.
