@@ -54,4 +54,5 @@ next-env.d.ts
 .lighthouseci
 
 public/images/**/optimized-images/
+/public/optimized-images/
 public/images/next-image-export-optimizer-hashes.json
