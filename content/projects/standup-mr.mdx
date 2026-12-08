@@ -21,7 +21,8 @@ stack:
         'OAuth 2.1',
         'SQLite',
         'Docker',
-        'Caddy',
+        'Kamal',
+        'Cloudflare Tunnel',
     ]
 highlights: []
 images: []
@@ -85,7 +86,7 @@ A bundled skill carries the note-writing rules: how to group the previous day by
 
 1.0.0 is the first stable release: the CLI flags, the JSON output, the MCP tool names and the environment variables now follow semver. It is published on npm, on the official MCP Registry — with both the npm package and the hosted endpoint — and on Glama, where it scores 100% on the server quality checklist with an A in both server coherence and tool definition quality.
 
-The hosted connector is an OAuth 2.1 authorization server in its own right, built on the MCP SDK: dynamic client registration, PKCE, refresh-token rotation with reuse detection. Provider tokens and webhook URLs are encrypted at rest with AES-256-GCM, its own tokens are stored only as hashes, and the connect page is bound to the browser that started it. Because users can type in any host, every outbound request goes through a guarded fetch whose DNS lookup refuses private addresses at connect time, redirects included. It runs as a single Bun container behind Caddy and Cloudflare, deployed from CI.
+The hosted connector is an OAuth 2.1 authorization server in its own right, built on the MCP SDK: dynamic client registration, PKCE, refresh-token rotation with reuse detection. Provider tokens and webhook URLs are encrypted at rest with AES-256-GCM, its own tokens are stored only as hashes, and the connect page is bound to the browser that started it. Because users can type in any host, every outbound request goes through a guarded fetch whose DNS lookup refuses private addresses at connect time, redirects included. It runs as a single Bun container behind kamal-proxy and a Cloudflare Tunnel, deployed with Kamal from CI.
 
 Every behaviour is covered by tests — over 400 of them, plus a separate timezone-sensitive suite pinned to two zones, because a standup note is a date calculation wearing a trench coat. Releases run through CI: type check, lint, formatting, tests, build, tag/version agreement, and a smoke test that the published binary runs through its bin symlink.
 

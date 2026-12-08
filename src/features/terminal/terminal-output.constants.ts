@@ -10,7 +10,7 @@ const NEOFETCH_INFO = [
     `${site.handle}@${HOST}`,
     '─'.repeat(26),
     'os: next.js 16 (app router)',
-    'host: digitalocean (docker + caddy)',
+    'host: digitalocean (kamal + cloudflare tunnel)',
     'shell: interactive-terminal',
     'font: hermit v2.0',
     'theme: dark',

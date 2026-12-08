@@ -1,6 +1,6 @@
 ---
 title: 'Webgooh'
-summary: 'Corporate site and blog for a digital engineering agency — Next.js with Payload CMS embedded in the same application, statically generated and revalidated per content tag, running as a memory-capped container behind a shared Caddy on a single droplet with its own monitoring and log reporting.'
+summary: 'Corporate site and blog for a digital engineering agency — Next.js with Payload CMS embedded in the same application, statically generated and revalidated per content tag, running as a memory-capped container behind kamal-proxy and a Cloudflare Tunnel on a single droplet with its own monitoring and error reporting.'
 category: 'Web App'
 order: 8
 repo: 'https://github.com/Jubstaaa/webgooh'
@@ -16,17 +16,18 @@ stack:
         'Bun',
         'Docker',
         'GHCR',
-        'Caddy',
+        'Kamal',
+        'Cloudflare Tunnel',
         'DigitalOcean Spaces',
         'Cloudflare Turnstile',
         'Beszel',
-        'GoAccess',
+        'GlitchTip',
     ]
 highlights:
     - 'Editors publish through Payload and only the affected pages rebuild — afterChange hooks invalidate individual cache tags rather than the whole site'
     - 'A CMS-backed site that still ships as static output, so no page render waits on the database'
-    - 'Runs capped at 256 MB behind a shared Caddy that fronts every other site on the same 961 MB droplet'
-    - 'Its own operational surface: Beszel metrics and GoAccess log reports, both locked to Cloudflare origin IPs and marked noindex'
+    - 'Runs capped at 256 MB behind a shared kamal-proxy that fronts every other site on the same 2 GB droplet'
+    - 'Its own operational surface: Beszel metrics and GlitchTip error tracking, both behind Cloudflare Access'
 images:
     - src: '/images/projects/webgooh/cover.webp'
       alt: 'Webgooh ana sayfası — dijital mühendislik hizmetleri ve deploy pipeline görseli'
@@ -36,8 +37,6 @@ images:
       alt: 'Hizmetler sayfası — web, mobil, UX/UI, SEO, siber güvenlik ve DevOps kartları'
     - src: '/images/projects/webgooh/webgooh-metrics.webp'
       alt: 'Beszel paneli — host ve container CPU, bellek ve disk metrikleri'
-    - src: '/images/projects/webgooh/webgooh-logs.webp'
-      alt: 'GoAccess erişim log raporu — istek sayıları, ziyaretçiler ve istenen dosyalar'
 ---
 
 An agency site for software, mobile, UX/UI, SEO, cybersecurity and DevOps work — public pages in Turkish across services, references, about, contact and a blog, all editable by a non-developer.
@@ -82,10 +81,10 @@ The consequence surfaced on the sister client site: content saved in Payload exi
 
 ## **Deployment and the Shared Box**
 
-- **Build once, pull anywhere.** GitHub Actions builds the image and pushes it to GHCR; the droplet runs `docker compose pull && up -d`. The public Turnstile site key is a build argument, everything secret is a runtime variable.
-- **Capped on purpose.** `mem_limit: 256m`, published only on `127.0.0.1:3001`. The box has 961 MB total, so every app declares its ceiling instead of competing for what is left.
-- **One Caddy for everything.** A shared `proxy-caddy` owns 80/443 and reverse-proxies to each app, which is what lets a single droplet also host the portfolio, a client site, and several static builds.
-- **Origin lockdown.** TLS uses Cloudflare origin certificates on disk, and a `cfonly` matcher rejects any request that does not arrive from a Cloudflare IP range, so the origin cannot be reached directly.
+- **Build once, pull anywhere.** GitHub Actions builds the image and pushes it to GHCR; Kamal, through the shared `kamal` action of deploy-actions, starts the new container next to the old one and switches traffic once its health check passes. The public Turnstile site key is a build argument, everything secret is a runtime variable.
+- **Capped on purpose.** `memory: 256m` in the Kamal config, and no published port: only kamal-proxy on `127.0.0.1:3100` reaches it. The box has 2 GB total, so every app declares its ceiling instead of competing for what is left.
+- **One kamal-proxy for everything.** A shared kamal-proxy routes each hostname to its own container, which is what lets a single droplet also host the portfolio, a client site, and several static builds.
+- **Origin lockdown.** Traffic arrives through a Cloudflare Tunnel run by cloudflared on the host, so no ports are open for the site and the origin cannot be reached directly.
 
 ---
 
@@ -95,12 +94,10 @@ The site ships with the means to answer "is it up, and what is it doing":
 
 ![Beszel — host and per-container CPU, memory and disk on the shared droplet](/images/projects/webgooh/webgooh-metrics.webp)
 
-- **Beszel** on `metrics.*` — container and host metrics, reverse-proxied with `flush_interval -1` so its live stream is not buffered.
-- **GoAccess** on `logs.*` — Caddy's access logs rendered as static HTML reports.
+- **Beszel** on `metrics.*` — container and host metrics.
+- **GlitchTip** on `errors.*` — self-hosted error tracking for the site and the other apps on the box.
 
-![GoAccess — a rolling 24-hour report built from Caddy's access log](/images/projects/webgooh/webgooh-logs.webp)
-
-Both are `noindex, nofollow`, `Cache-Control: no-store`, `X-Frame-Options: DENY`, and behind the same Cloudflare-only matcher as the site itself.
+Both run as compose stacks on the same droplet, reachable only through the Cloudflare Tunnel and behind Cloudflare Access.
 
 ---
 
