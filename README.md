@@ -23,12 +23,13 @@ All content is files in `content/`, validated by Zod in `velite.config.ts` at bu
 
 ## Getting started
 
-```bash
-bun install
-bun dev
+Requires Docker only.
+
+```sh
+docker compose up --watch
 ```
 
-`bun dev` builds the content first; run `bun run velite:watch` in a second terminal to rebuild it on change. The build needs no network.
+This installs the dependencies inside the container, builds the content and serves the site on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. To rebuild the content on change, run `docker compose exec dev bun run velite:watch` in a second terminal. The build needs no network. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`.
 
 ### Environment
 
@@ -45,18 +46,21 @@ Locally in `.env.local` (see `.env.example`); in CI from repository variables. B
 - `content/projects/<slug>.mdx`: frontmatter (title, summary, category, order, stack, repo, url, images, highlights) and an MDX body.
 - `content/site.json`, `content/experiences/`, `content/education/` and `content/data/`: site settings and typed lists.
 
-Before adding images, run `bun run optimize:images <source-dir> <output-dir>` (WebP q78, long edge at most 2000 px) and copy the output into `public/images/`, keeping the subpath.
+Before adding images, run `docker compose run --rm dev bun run optimize:images <source-dir> <output-dir>` (WebP q78, long edge at most 2000 px) and copy the output into `public/images/`, keeping the subpath.
 
 ## Development
 
-```bash
-bun run format:check && bun run lint && bun run typecheck && bun run test
-bun run knip && bun run jscpd && bun run depcruise
-bun run build && bun run start
-bun run lighthouse
+```sh
+docker compose run --rm dev bun run verify
 ```
 
-`bun run start` serves `out/` on port 3000 with clean URLs, like Caddy does.
+`verify` runs format check, lint, typecheck, test, knip, jscpd, depcruise and build, in the order of the CI quality gate. Each step is also its own script, for example `docker compose run --rm dev bun run lint`. Lighthouse needs a browser and runs in CI on pull requests.
+
+To check the production export, serve `out/` on port 3000 with clean URLs, like Caddy does (stop `docker compose up` first, it holds the port):
+
+```sh
+docker compose run --rm --service-ports dev bun run start
+```
 
 ## Deployment
 
