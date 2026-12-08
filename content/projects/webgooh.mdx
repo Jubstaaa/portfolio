@@ -1,6 +1,6 @@
 ---
 title: 'Webgooh'
-summary: 'Corporate site and blog for a digital engineering agency — Next.js with Payload CMS embedded in the same application, statically generated and revalidated per content tag, running as a memory-capped container behind kamal-proxy and a Cloudflare Tunnel on a single droplet with its own monitoring and error reporting.'
+summary: 'Corporate site and blog for a digital engineering agency — Next.js with Payload CMS embedded in the same application, rendered over a data cache that is invalidated per content tag, running as a memory-capped container behind kamal-proxy and a Cloudflare Tunnel on a single droplet with its own monitoring and error reporting.'
 category: 'Web App'
 order: 8
 repo: 'https://github.com/Jubstaaa/webgooh'
@@ -25,7 +25,7 @@ stack:
     ]
 highlights:
     - 'Editors publish through Payload and only the affected pages rebuild — afterChange hooks invalidate individual cache tags rather than the whole site'
-    - 'A CMS-backed site that still ships as static output, so no page render waits on the database'
+    - 'Reads go through a tagged data cache, so only a cache miss waits on the database'
     - 'Runs capped at 256 MB behind a shared kamal-proxy that fronts every other site on the same 2 GB droplet'
     - 'Its own operational surface: Beszel metrics and GlitchTip error tracking, both behind Cloudflare Access'
 images:
@@ -57,15 +57,15 @@ Uploaded media does not stay on the container's disk: Payload's S3 adapter write
 
 ---
 
-## **Static Output From a Live Database**
+## **A Live Database Behind a Data Cache**
 
-Every public page is statically generated. Reads go through `unstable_cache` with explicit tags, and Payload's `afterChange` and `afterDelete` hooks invalidate **only the tags that changed**:
+The image is built against an empty, freshly migrated database, because the live one holds leads and never leaves the droplet. So there is nothing worth prerendering at build time: content routes are `force-dynamic`, and detail pages under `[slug]` are generated on their first request and kept. Reads go through `unstable_cache` with explicit tags, and Payload's `afterChange` and `afterDelete` hooks invalidate **only the tags that changed**:
 
 - editing a post refreshes that post and the blog index
 - editing a service refreshes the services pages
-- everything untouched keeps its existing HTML
+- everything untouched stays cached
 
-So the panel feels like a live CMS while visitors are served prerendered files, and no page render ever waits on SQLite. A `POST /revalidate` endpoint, guarded by an `x-revalidate-secret` header, lets an external trigger invalidate tags or paths on demand.
+So the panel feels like a live CMS, and only a cache miss reaches SQLite. There is no external revalidation endpoint: the hooks are the only thing that invalidates.
 
 ---
 
@@ -75,7 +75,9 @@ The most useful thing this project taught me was a deployment bug, and it is wor
 
 Docker was mounting only `.next/cache/images` for persistence. Docker creates a missing parent directory itself, **as root** — and the app runs as uid 1001. Next could not create its own subdirectories under that parent, so the data cache silently fell back to memory. No error, no warning.
 
-The consequence surfaced on the sister client site: content saved in Payload existed only inside the running process, so a container recreate reverted the site to its build-time HTML while the admin panel still showed the new content. Mounting the whole `.next/cache` directory instead gives it the host directory's `1001` ownership, and revalidated pages now survive redeploys.
+The consequence surfaced on the sister client site: content saved in Payload existed only inside the running process, so a container recreate reverted the site to its build-time HTML while the admin panel still showed the new content. The fix at the time was to mount the whole `.next/cache` directory.
+
+Today the image creates `.next/cache/images` itself and hands `.next/cache` to uid 1001, so no parent directory can end up owned by root. Only the image cache is mounted from the host. The data cache lives in the container and starts empty on every release, which is safe because the database sits on the host and every page reads it again on its first request after a deploy.
 
 ---
 
@@ -103,7 +105,7 @@ Both run as compose stacks on the same droplet, reachable only through the Cloud
 
 ## **Security**
 
-- Contact form protected by **Cloudflare Turnstile**, a honeypot field and per-IP rate limiting — three independent layers, because each fails differently.
+- Contact form protected by **Cloudflare Turnstile**, which fails closed, and a honeypot field, with rate limiting left to the Cloudflare edge — independent layers, because each fails differently.
 - HSTS, `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy` set in `next.config.mjs`.
 - Leads land in a Payload collection rather than an inbox, so nothing depends on an email arriving.
 
