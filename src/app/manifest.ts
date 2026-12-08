@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     return {
         background_color: '#0a0a0f',
         description: site.description,
-        display: 'standalone',
+        display: 'browser',
 
         icons: [
             { sizes: '192x192', src: '/icon-192.png', type: 'image/png' },
