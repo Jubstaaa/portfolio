@@ -41,7 +41,6 @@ function cleanUrl(url: string): string {
 }
 
 function loadPagefind(): Promise<Pagefind> {
-    // eslint-disable-next-line no-comments/disallowComments -- the hint tells Turbopack the pagefind bundle is generated after the build and loaded by the browser
     runtime ??= import(/* turbopackIgnore: true */ PAGEFIND_PATH)
     return runtime
 }
