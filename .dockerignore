@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+.next
+out
+.velite
+public/_velite
+coverage
+visual-snapshots
+.lighthouseci
+.env
+.env.local
+.DS_Store
