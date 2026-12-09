@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             build: false
             node-version-file: .node-version
@@ -40,18 +40,56 @@ jobs:
                   curl -fsS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 "$SMOKE_BASE_URL"
                   bun run test:smoke
 
-    lighthouse:
+    pages-changed:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
-        with:
-            node-version-file: .node-version
-            output-path: out
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        permissions:
+            pull-requests: read
+        outputs:
+            pages: ${{ steps.filter.outputs.pages }}
+        steps:
+            - id: filter
+              uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+              with:
+                  filters: |
+                      pages:
+                        - src/**
+                        - content/**
+                        - public/**
+                        - scripts/**
+                        - next.config.ts
+                        - velite.config.ts
+                        - postcss.config.mjs
+                        - tsconfig.json
+                        - package.json
+                        - bun.lock
+                        - lighthouserc.json
+                        - .github/workflows/ci.yml
 
-    visual:
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
+    lighthouse:
+        needs: pages-changed
+        if: ${{ needs.pages-changed.outputs.pages == 'true' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             node-version-file: .node-version
+
+    browsers:
+        needs: pages-changed
+        if: ${{ needs.pages-changed.outputs.pages == 'true' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
+        with:
+            node-version-file: .node-version
+            build-script: build
+            start-command: bun run start
+            base-urls: http://localhost:3000
+            paths: |
+                /
+                /about
+                /projects
+                /blog
+                /blog/a-dozen-apps-on-one-small-droplet
+                /contact
 
     image:
         if: ${{ github.event_name == 'pull_request' }}
@@ -68,17 +106,17 @@ jobs:
                   load: true
                   tags: portfolio:candidate
                   cache-from: type=gha
-            - uses: Jubstaaa/deploy-actions/image-scan@d78fde23767911d024976120dd3a8f32ef29d64a # v6.0.0
+            - uses: Jubstaaa/deploy-actions/image-scan@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
               with:
                   image: portfolio:candidate
 
     check:
         if: always()
-        needs: [gate, smoke, image, lighthouse, visual]
+        needs: [gate, smoke, image, pages-changed, lighthouse, browsers]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: ${{ github.event_name != 'pull_request' && 'image, lighthouse, visual' || '' }}
+                  allowed-skips: image, pages-changed, lighthouse, browsers
                   jobs: ${{ toJSON(needs) }}

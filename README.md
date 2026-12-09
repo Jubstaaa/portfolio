@@ -29,7 +29,7 @@ Requires Docker only.
 docker compose up --watch
 ```
 
-This installs the dependencies inside the container, builds the content and serves the site on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. To rebuild the content on change, run `docker compose exec dev bun run velite:watch` in a second terminal. The build needs no network. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`.
+This installs the dependencies inside the container, builds the content and serves the site on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. To rebuild the content on change, run `docker compose exec dev bun run velite:watch` in a second terminal. The build needs no network. The first run also installs the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs), which run in the container: `generate`, then ESLint and Prettier on the staged files before each commit, and `typecheck` before each push. If they are missing, install them with `docker compose run --rm dev bunx lefthook install`.
 
 ### Environment
 
@@ -54,7 +54,7 @@ Before adding images, run `docker compose run --rm dev bun run optimize:images <
 docker compose run --rm dev bun run verify
 ```
 
-`verify` runs format check, lint, typecheck, test, knip, jscpd, depcruise and build, in the order of the CI quality gate. Each step is also its own script, for example `docker compose run --rm dev bun run lint`. Lighthouse needs a browser and runs in CI on pull requests.
+`verify` runs format check, lint, typecheck, test, knip, jscpd, depcruise and build, in the order of the CI quality gate. Each step is also its own script, for example `docker compose run --rm dev bun run lint`. Lighthouse and the Playwright browser smoke test need browsers and run in CI on pull requests that change the site.
 
 To check the production export, serve `out/` on port 3000 with clean URLs, like nginx does (stop `docker compose up` first, it holds the port):
 
@@ -64,9 +64,9 @@ docker compose run --rm --service-ports dev bun run start
 
 ## Deployment
 
-Pull requests run `ci.yml`: the quality gate, a static build smoke-tested with `e2e/site.smoke.ts`, an image build with a Trivy scan, Lighthouse CI on six pages and the visual tests. On `main`, `deploy.yml` runs the gate and smoke test on the merged tree, builds the image (`Dockerfile`, with the commit SHA and GlitchTip DSN baked into the export), scans, pushes and attests it as `ghcr.io/jubstaaa/portfolio:<commit sha>`, and deploys the verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). Kamal starts the new container next to the old one and moves kamal-proxy once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `ilkerbalcilar.com` only. `e2e/edge.smoke.ts` then checks the headers and redirects through Cloudflare.
+Pull requests run `ci.yml`: the quality gate, a static build smoke-tested with `e2e/site.smoke.ts`, an image build with a Trivy scan, and, when the site changes, Lighthouse CI and a Playwright smoke test of the same six pages in Chromium, Firefox and WebKit at desktop and mobile sizes. On `main`, `deploy.yml` runs the gate and smoke test on the merged tree, then the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions): it builds the image (`Dockerfile`, with the commit SHA and GlitchTip DSN baked into the export), scans, pushes and attests it as `ghcr.io/jubstaaa/portfolio:<commit sha>`, and deploys the verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`); a commit that changes nothing the image is built from deploys nothing. Kamal starts the new container next to the old one and moves kamal-proxy once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `ilkerbalcilar.com` only. After a release, `e2e/edge.smoke.ts` checks the headers and redirects through Cloudflare.
 
-To roll back, run `deploy.yml` with an older commit SHA on main as `image_tag`; its image must carry a provenance attestation from that commit.
+To roll back, run `deploy.yml` with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit.
 
 ## License
 

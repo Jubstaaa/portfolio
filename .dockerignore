@@ -6,7 +6,6 @@ out
 .velite
 public/_velite
 coverage
-visual-snapshots
 .lighthouseci
 .env
 .env.local
