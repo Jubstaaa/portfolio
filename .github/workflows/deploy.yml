@@ -24,7 +24,7 @@ jobs:
     deploy:
         needs: ci
         if: ${{ !cancelled() }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@e36d3e3e6cf19216687886570530bd54fd468fa1 # v6.3.3
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
         permissions:
             contents: read
             packages: write
@@ -61,3 +61,20 @@ jobs:
               env:
                   SMOKE_BASE_URL: https://ilkerbalcilar.com
               run: bun run test:edge
+
+    smoke:
+        needs: deploy
+        if: ${{ needs.deploy.result == 'success' }}
+        permissions:
+            contents: read
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
+        with:
+            base-urls: https://ilkerbalcilar.com
+            wait-for-url: 60
+            paths: |
+                /
+                /about
+                /projects
+                /blog
+                /blog/a-dozen-apps-on-one-small-droplet
+                /contact
