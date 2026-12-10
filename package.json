@@ -37,7 +37,7 @@
         "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
     },
     "dependencies": {
-        "@jubstaa/glitchtip": "^1.0.0",
+        "@jubstaa/glitchtip": "^1.0.1",
         "@mdx-js/mdx": "^3.1.1",
         "@sentry/nextjs": "^11.21.0",
         "class-variance-authority": "^0.7.1",
