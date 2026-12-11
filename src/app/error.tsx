@@ -1,5 +1,6 @@
 'use client'
 
+import { reportRenderError } from '@jubstaa/glitchtip/next'
 import Link from 'next/link'
 import { useEffect } from 'react'
 
@@ -7,7 +8,6 @@ import { StatusDot } from '@/components/terminal-block/status-dot'
 import { TerminalBlock } from '@/components/terminal-block/terminal-block'
 import { TerminalLine } from '@/components/terminal-block/terminal-line'
 import { TerminalMeta } from '@/components/terminal-block/terminal-meta'
-import { reportRenderError } from '@/lib/glitchtip'
 import { LINK_CLASS } from '@/lib/link-class'
 
 interface ErrorPageProps {

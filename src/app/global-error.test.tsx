@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { site } from '@/features/content/content'
 
-void mock.module('@/lib/glitchtip', () => ({ reportRenderError: () => {} }))
+void mock.module('@jubstaa/glitchtip/next', () => ({
+    reportRenderError: () => {},
+}))
 void mock.module('@/styles/fonts', () => ({
     fontVariables: 'hermit-variable hermit-italic-variable',
 }))
