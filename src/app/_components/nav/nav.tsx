@@ -39,32 +39,27 @@ export function Nav() {
             <div className="container-default flex h-14 items-center justify-between">
                 <Logo />
 
-                <nav
-                    aria-label="Primary"
-                    className="hidden items-center gap-6 md:flex">
-                    <ul className="flex items-center gap-5 text-sm">
-                        {site.nav.map(item => (
-                            <NavItem
-                                href={item.href}
-                                key={item.href}
-                                label={item.label}
-                                pathname={pathname}
-                                variant="desktop"
-                            />
-                        ))}
-                    </ul>
-                    <SearchDialog />
-                    <ThemeToggle />
-                </nav>
-
-                <div className="flex items-center gap-3 md:hidden">
+                <div className="flex items-center gap-3 md:gap-6">
+                    <nav aria-label="Primary" className="hidden md:block">
+                        <ul className="flex items-center gap-5 text-sm">
+                            {site.nav.map(item => (
+                                <NavItem
+                                    href={item.href}
+                                    key={item.href}
+                                    label={item.label}
+                                    pathname={pathname}
+                                    variant="desktop"
+                                />
+                            ))}
+                        </ul>
+                    </nav>
                     <SearchDialog />
                     <ThemeToggle />
                     <Dialog onOpenChange={onOpenChange} open={open}>
                         <DialogTrigger asChild>
                             <Button
                                 aria-label="Open menu"
-                                className="transition-token gap-1"
+                                className="transition-token gap-1 md:hidden"
                                 variant="ghost">
                                 <span
                                     aria-hidden
