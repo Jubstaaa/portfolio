@@ -7,12 +7,12 @@ FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f
 RUN apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
-WORKDIR /app
+WORKDIR /workspace
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 RUN apk add --no-cache git \
     && ln -s bun /usr/local/bin/bunx \
-    && git config --system safe.directory /app \
-    && install -d -o node -g node /app/node_modules /app/.next
+    && git config --system safe.directory /workspace \
+    && install -d -o node -g node /workspace/node_modules /workspace/.next
 USER node
 ENTRYPOINT ["sh", "-c", "bun install --frozen-lockfile && exec \"$@\"", "--"]
 CMD ["bun", "run", "dev"]
@@ -20,7 +20,7 @@ CMD ["bun", "run", "dev"]
 # hadolint ignore=DL3057
 FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS site
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
-WORKDIR /app
+WORKDIR /workspace
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --ignore-scripts
 COPY . ./
@@ -33,7 +33,7 @@ LABEL service=portfolio
 USER root
 RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=site /app/out /usr/share/nginx/html
+COPY --from=site /workspace/out /usr/share/nginx/html
 USER 101
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --start-interval=1s --retries=3 \
