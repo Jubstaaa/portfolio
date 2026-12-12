@@ -72,7 +72,7 @@ test.each(['//evil.example/', '/%2F%2Fevil.example/'])(
             signal: AbortSignal.timeout(10_000),
         })
         expect(res.status).toBe(308)
-        expect(res.headers.get('location') ?? '').not.toStartWith('//')
+        expect(res.headers.get('location') ?? '').not.toMatch(/^\/\//)
         expect(new URL(res.headers.get('location') ?? '/', base).origin).toBe(
             new URL(base).origin
         )
