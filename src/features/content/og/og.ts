@@ -15,6 +15,7 @@ const FONT_DIR = join(process.cwd(), 'src/fonts/hermit')
 
 interface OgInput {
     cover?: string
+    cta?: string
     eyebrow: string
     segment?: string
     title: string
@@ -22,17 +23,19 @@ interface OgInput {
 
 export async function renderOgImage({
     cover,
+    cta: ctaOverride,
     eyebrow,
     segment,
     title,
 }: OgInput) {
     const path = handlePath(segment)
     const cta =
-        segment === 'projects'
+        ctaOverride ??
+        (segment === 'projects'
             ? 'View the project'
             : segment === 'blog'
               ? 'Read the post'
-              : 'Explore the site'
+              : 'Explore the site')
     const [fonts, coverUrl] = await Promise.all([loadFonts(), loadCover(cover)])
 
     const image = new ImageResponse(
