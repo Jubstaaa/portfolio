@@ -35,10 +35,10 @@ This installs the dependencies inside the container, builds the content and serv
 
 Locally in `.env.local` (see `.env.example`); in CI from repository variables. Both are inlined at build time.
 
-| Variable                    | Purpose                                              |
-| --------------------------- | ---------------------------------------------------- |
-| `NEXT_PUBLIC_GLITCHTIP_DSN` | Browser error reports; unset, nothing is sent        |
-| `NEXT_PUBLIC_GIT_SHA`       | The error-tracking release; CI passes the commit SHA |
+| Variable                    | Purpose                                                               |
+| --------------------------- | --------------------------------------------------------------------- |
+| `NEXT_PUBLIC_GLITCHTIP_DSN` | Browser error reports; unset, nothing is sent                         |
+| `NEXT_PUBLIC_RELEASE_ID`    | The error-tracking release; the image build sets it from `RELEASE_ID` |
 
 ## Usage
 

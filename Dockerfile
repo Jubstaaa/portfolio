@@ -24,7 +24,8 @@ WORKDIR /workspace
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --ignore-scripts
 COPY . ./
-ARG NEXT_PUBLIC_GIT_SHA=""
+ARG RELEASE_ID=""
+ENV NEXT_PUBLIC_RELEASE_ID=$RELEASE_ID
 ARG NEXT_PUBLIC_GLITCHTIP_DSN=""
 RUN bun run build
 
