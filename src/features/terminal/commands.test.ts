@@ -1,9 +1,9 @@
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test, vi } from 'vitest'
 
 import { commands } from './commands'
 
 function context() {
-    return { getHistory: () => [], glitch: () => undefined, navigate: mock() }
+    return { getHistory: () => [], glitch: () => undefined, navigate: vi.fn() }
 }
 
 describe('cd', () => {

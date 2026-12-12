@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
+import { afterEach, beforeEach, expect, test } from 'vitest'
 
-const SCRIPT = join(import.meta.dir, 'optimize-images.ts')
+const SCRIPT = join(import.meta.dirname, 'optimize-images.ts')
 
 let work: string
 
@@ -23,7 +24,8 @@ afterEach(async () => {
 })
 
 function run(...args: string[]) {
-    return Bun.spawnSync(['bun', SCRIPT, ...args], { stderr: 'pipe' })
+    const { status, stderr } = spawnSync('bun', [SCRIPT, ...args])
+    return { exitCode: status, stderr }
 }
 
 test('writes webp copies to the output folder and leaves the sources alone', async () => {

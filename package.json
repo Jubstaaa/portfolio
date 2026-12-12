@@ -21,8 +21,8 @@
         "lint:fix": "eslint --fix",
         "generate": "velite build && next typegen",
         "typecheck": "bun run generate && tsc --noEmit",
-        "test": "bun test --isolate",
-        "test:smoke": "bun test ./e2e/site.smoke.ts",
+        "test": "vitest run --project unit",
+        "test:smoke": "vitest run --project smoke",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "audit": "bun audit --audit-level=high",
@@ -33,7 +33,7 @@
         "velite": "velite build",
         "velite:watch": "velite build --watch",
         "lighthouse": "lhci autorun",
-        "test:edge": "bun test ./e2e/edge.smoke.ts",
+        "test:edge": "vitest run --project edge",
         "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
     },
     "dependencies": {
@@ -61,7 +61,6 @@
         "@jubstaa/config": "^4.2.1",
         "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
-        "@types/bun": "^1.4.5",
         "@types/hast": "^3.0.5",
         "@types/mdx": "^2.0.14",
         "@types/node": "^26",
@@ -90,7 +89,8 @@
         "tailwindcss": "^4.3.5",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "unist-util-visit": "^5.2.0",
-        "velite": "^0.4.0"
+        "velite": "^0.4.0",
+        "vitest": "^5.1.2"
     },
     "trustedDependencies": [
         "lefthook",

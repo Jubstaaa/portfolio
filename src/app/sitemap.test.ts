@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test'
+import { expect, test } from 'vitest'
 
 import { getPublishedPosts } from '@/features/content/content'
 import { absoluteUrl } from '@/features/content/site'

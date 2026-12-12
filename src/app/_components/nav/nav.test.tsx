@@ -1,7 +1,7 @@
-import { expect, mock, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, test, vi } from 'vitest'
 
-void mock.module('next/navigation', () => ({
+vi.mock('next/navigation', () => ({
     usePathname: () => '/',
     useRouter: () => ({ push: () => undefined }),
 }))

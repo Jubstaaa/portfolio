@@ -1,7 +1,7 @@
-import { expect, mock, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, test, vi } from 'vitest'
 
-void mock.module('@jubstaa/glitchtip/next', () => ({
+vi.mock('@jubstaa/glitchtip/next', () => ({
     reportRenderError: () => {},
 }))
 

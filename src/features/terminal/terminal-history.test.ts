@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 import { historyDown, historyUp, IDLE_CURSOR } from './terminal-history'
 

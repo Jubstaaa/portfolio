@@ -1,6 +1,6 @@
 import type { Element, Root } from 'hast'
 
-import { expect, test } from 'bun:test'
+import { expect, test } from 'vitest'
 
 import { markFirstImagePriority } from './rehype-first-image-priority'
 
