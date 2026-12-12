@@ -9,7 +9,6 @@ import { handlePath } from '@/features/content/site'
 import { OgCard } from './og-card'
 
 const OG_SIZE = { height: 630, width: 1200 } as const
-const OG_CONTENT_TYPE = 'image/jpeg'
 
 const FONT_DIR = join(process.cwd(), 'src/fonts/hermit')
 
@@ -44,12 +43,7 @@ export async function renderOgImage({
     const jpeg = await sharp(png)
         .jpeg({ mozjpeg: true, quality: 84 })
         .toBuffer()
-    return new Response(new Uint8Array(jpeg), {
-        headers: {
-            'Cache-Control': 'public, max-age=31536000, immutable',
-            'Content-Type': OG_CONTENT_TYPE,
-        },
-    })
+    return new Response(new Uint8Array(jpeg))
 }
 
 async function loadCover(src?: string): Promise<string | undefined> {
