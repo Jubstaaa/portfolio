@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test, vi } from 'vitest'
 
-vi.mock('@jubstaa/glitchtip/next', () => ({
+vi.mock('@/lib/sentry', () => ({
     reportRenderError: () => {},
 }))
 

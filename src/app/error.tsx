@@ -1,6 +1,5 @@
 'use client'
 
-import { reportRenderError } from '@jubstaa/glitchtip/next'
 import Link from 'next/link'
 import { useEffect } from 'react'
 
@@ -9,6 +8,7 @@ import { TerminalBlock } from '@/components/terminal-block/terminal-block'
 import { TerminalLine } from '@/components/terminal-block/terminal-line'
 import { TerminalMeta } from '@/components/terminal-block/terminal-meta'
 import { LINK_CLASS } from '@/lib/link-class'
+import { reportRenderError } from '@/lib/sentry'
 
 interface ErrorPageProps {
     error: unknown
