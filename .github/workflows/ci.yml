@@ -3,7 +3,8 @@ name: CI
 on:
     pull_request:
         branches: [main]
-    workflow_call:
+    push:
+        branches: [main]
 
 permissions:
     contents: read
@@ -14,7 +15,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
         with:
             build: false
             hadolint-preset: http
@@ -31,7 +32,7 @@ jobs:
             - uses: ./.github/actions/setup-bun
             - run: bun run build
               env:
-                  NEXT_PUBLIC_GLITCHTIP_DSN: ${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
+                  NEXT_PUBLIC_SENTRY_DSN: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
             - name: Smoke test the static build
               env:
                   SMOKE_BASE_URL: http://127.0.0.1:3000
@@ -70,14 +71,14 @@ jobs:
     lighthouse:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
         with:
             node-version-file: .node-version
 
     browsers:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
         with:
             node-version-file: .node-version
             build-script: build
@@ -99,12 +100,12 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
         with:
             image: ghcr.io/jubstaaa/portfolio
             push: true
             build-args: |
-                NEXT_PUBLIC_GLITCHTIP_DSN=${{ vars.NEXT_PUBLIC_GLITCHTIP_DSN }}
+                NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
 
     check:
         if: always()
@@ -116,3 +117,59 @@ jobs:
               with:
                   allowed-skips: image, pages-changed, lighthouse, browsers
                   jobs: ${{ toJSON(needs) }}
+
+    deploy:
+        needs: check
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+            issues: write
+        with:
+            image: ghcr.io/jubstaaa/portfolio
+            url: https://ilkerbalcilar.com
+            ci-result: ${{ needs.check.result }}
+            build-args: |
+                NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            cloudflare-zone-id: 4c77b2bc9b04bdc49ba9d423ec4f1d42
+            cloudflare-purge-hosts: ilkerbalcilar.com
+        secrets:
+            DO_HOST: ${{ secrets.DO_HOST }}
+            DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
+            KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
+            CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+
+    edge:
+        needs: deploy
+        if: ${{ needs.deploy.outputs.deployed == 'true' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup-bun
+            - name: Check the headers and redirects the site sends through the edge
+              env:
+                  SMOKE_BASE_URL: https://ilkerbalcilar.com
+              run: bun run test:edge
+
+    deploy-smoke:
+        needs: deploy
+        if: ${{ needs.deploy.outputs.deployed == 'true' }}
+        permissions:
+            contents: read
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+        with:
+            base-urls: https://ilkerbalcilar.com
+            wait-for-url: 60
+            paths: |
+                /
+                /about
+                /projects
+                /blog
+                /blog/a-dozen-apps-on-one-small-droplet
+                /contact
