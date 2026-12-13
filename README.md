@@ -19,7 +19,7 @@ All content is files in `content/`, validated by Zod in `velite.config.ts` at bu
 - Images are resized into WebP variants at build time by [next-image-export-optimizer](https://github.com/niels-io/next-image-export-optimizer), so `srcset` works without an image server.
 - Search is [Pagefind](https://pagefind.app): `pagefind --site out` indexes the post and project pages after the build, and the ⌘K dialog and the terminal's `search` command query that static index in the browser. It needs `'wasm-unsafe-eval'` in the CSP and a build, so it is empty under `bun dev`.
 - HTML is cached at the Cloudflare edge until each deploy purges it.
-- Browser errors go to Sentry (EU region, project `portfolio`) through `@sentry/nextjs` with the privacy options in `src/lib/sentry.ts`. The CSP in `nginx.conf` allows only the Sentry EU ingest origin `https://*.ingest.de.sentry.io` for them.
+- Browser errors go to Sentry (EU region, project `portfolio`) through `@sentry/nextjs` with the shared privacy options of `@jubstaa/config/sentry` (`src/lib/sentry.ts`). The CSP in `nginx.conf` allows only the Sentry EU ingest origin `https://*.ingest.de.sentry.io` for them.
 
 ## Getting started
 
@@ -29,16 +29,16 @@ Requires Docker only.
 docker compose up --watch
 ```
 
-This installs the dependencies inside the container, builds the content and serves the site on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. To rebuild the content on change, run `docker compose exec dev bun run velite:watch` in a second terminal. The build needs no network. The first run also installs the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs), which run in the container: `generate`, then ESLint and Prettier on the staged files before each commit, and `typecheck` before each push. If they are missing, install them with `docker compose run --rm dev bunx lefthook install`.
+This installs the dependencies inside the container, builds the content and serves the site on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. To rebuild the content on change, run `docker compose exec dev bun run velite:watch` in a second terminal. The build needs no network. The first run also installs the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs), which run in the container: `generate`, then ESLint and Prettier on the staged files before each commit, and `verify`, `audit` and alint before each push. If they are missing, install them with `docker compose run --rm dev bunx lefthook install`.
 
 ### Environment
 
 Locally in `.env.local` (see `.env.example`); in CI from repository variables. Both are inlined at build time.
 
-| Variable                    | Purpose                                                               |
-| --------------------------- | --------------------------------------------------------------------- |
-| `NEXT_PUBLIC_GLITCHTIP_DSN` | Browser error reports; unset, nothing is sent                         |
-| `NEXT_PUBLIC_RELEASE_ID`    | The error-tracking release; the image build sets it from `RELEASE_ID` |
+| Variable                 | Purpose                                                               |
+| ------------------------ | --------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SENTRY_DSN` | Browser error reports; unset, nothing is sent                         |
+| `NEXT_PUBLIC_RELEASE_ID` | The error-tracking release; the image build sets it from `RELEASE_ID` |
 
 ## Usage
 
@@ -64,9 +64,9 @@ docker compose run --rm --service-ports dev bun run start
 
 ## Deployment
 
-Pull requests run `ci.yml`: the quality gate, a static build smoke-tested with `e2e/site.smoke.ts`, an image build with a Trivy scan, and, when the site changes, Lighthouse CI and a Playwright smoke test of the same six pages in Chromium, Firefox and WebKit at desktop and mobile sizes. On `main`, `deploy.yml` runs the gate and smoke test on the merged tree, then the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions): it builds the image (`Dockerfile`, with the commit SHA and GlitchTip DSN baked into the export), scans, pushes and attests it as `ghcr.io/jubstaaa/portfolio:<commit sha>`, and deploys the verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`); a commit that changes nothing the image is built from deploys nothing. Kamal starts the new container next to the old one and moves kamal-proxy once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `ilkerbalcilar.com` only. After a release, `e2e/edge.smoke.ts` checks the headers and redirects through Cloudflare, and the same Playwright smoke test opens the six pages on https://ilkerbalcilar.com.
+Pull requests run `ci.yml`: the quality gate, a static build smoke-tested with `e2e/site.smoke.ts`, an image build with a Trivy scan, and, when the site changes, Lighthouse CI on three pages of the static export and a Playwright smoke test of the six pages in Chromium, Firefox and WebKit at desktop and mobile sizes. On a push to `main`, the same `ci.yml` runs the gate and smoke test on the merged tree, then, once `check` passed, its `deploy` job runs the reusable `kamal-deploy` workflow of [deploy-actions](https://github.com/Jubstaaa/deploy-actions): it builds the image (`Dockerfile`, with the release ID and Sentry DSN baked into the export), scans, pushes and attests it as `ghcr.io/jubstaaa/portfolio:<commit sha>`, and deploys the verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`); a commit that changes nothing the image is built from deploys nothing. Kamal starts the new container next to the old one and moves kamal-proxy once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `ilkerbalcilar.com` only. Only after a deploy that released a new version, `e2e/edge.smoke.ts` checks the headers and redirects through Cloudflare, and the same Playwright smoke test opens the six pages on https://ilkerbalcilar.com.
 
-To roll back, run `deploy.yml` with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit.
+To roll back, run `rollback.yml` with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit.
 
 ## License
 
