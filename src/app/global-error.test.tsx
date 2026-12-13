@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest'
 
 import { site } from '@/features/content/content'
 
-vi.mock('@jubstaa/glitchtip/next', () => ({
+vi.mock('@/lib/sentry', () => ({
     reportRenderError: () => {},
 }))
 vi.mock('@/styles/fonts', () => ({

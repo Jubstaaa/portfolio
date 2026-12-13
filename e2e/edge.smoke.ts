@@ -25,10 +25,10 @@ test('the edge sends the security headers', async () => {
     expect(headers.has('x-powered-by')).toBe(false)
 })
 
-test('the CSP reaches only GlitchTip', async () => {
+test('the CSP reaches only the error tracker', async () => {
     const csp = (await get('/')).headers.get('content-security-policy') ?? ''
     expect(csp).toContain(
-        "connect-src 'self' https://errors.webgooh.tech/api/;"
+        "connect-src 'self' https://errors.webgooh.tech/api/ https://*.ingest.de.sentry.io;"
     )
     expect(csp).toContain("'wasm-unsafe-eval'")
     expect(csp).toContain("frame-ancestors 'none'")
