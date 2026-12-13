@@ -1,5 +1,5 @@
-import { expect, test } from 'bun:test'
 import sharp from 'sharp'
+import { expect, test } from 'vitest'
 
 import { imageSchema } from './image-schema'
 import { PUBLIC_DIR, readImageBytes } from './image-source'

@@ -1,6 +1,6 @@
 import type { Root } from 'hast'
 
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 
 import { normalizeHeadings } from './rehype-normalize-headings'
 

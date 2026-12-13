@@ -1,11 +1,11 @@
 import type { Element, Root } from 'hast'
 
-import { expect, test } from 'bun:test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
+import { expect, test } from 'vitest'
 
 import { readImageDimensions, stampImageDimensions } from './image-dimensions'
 import { PUBLIC_DIR, readImageBytes } from './image-source'

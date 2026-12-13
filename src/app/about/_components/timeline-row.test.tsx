@@ -1,6 +1,6 @@
-import { expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { compile } from 'tailwindcss'
+import { expect, test } from 'vitest'
 
 import { TimelineRow } from './timeline-row'
 

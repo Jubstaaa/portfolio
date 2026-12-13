@@ -1,6 +1,6 @@
 import { compile } from '@mdx-js/mdx'
-import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, test } from 'vitest'
 
 import { Mdx } from './mdx'
 

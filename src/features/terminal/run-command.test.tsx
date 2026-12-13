@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import type { CommandContext, TerminalCommand } from './command-helpers'
 
@@ -8,7 +8,7 @@ import { runCommand } from './run-command'
 const ctx: CommandContext = {
     getHistory: () => [],
     glitch: () => undefined,
-    navigate: mock(),
+    navigate: vi.fn(),
 }
 
 function textOf(result: ReturnType<typeof runCommand>): string {
@@ -18,7 +18,7 @@ function textOf(result: ReturnType<typeof runCommand>): string {
 
 describe('runCommand', () => {
     afterEach(() => {
-        mock.restore()
+        vi.restoreAllMocks()
     })
 
     test('blank input is an empty prompt line, not a command', () => {
@@ -51,9 +51,9 @@ describe('runCommand', () => {
     })
 
     test('a command that throws reports an error instead of crashing', () => {
-        const consoleError = spyOn(console, 'error').mockImplementation(
-            () => undefined
-        )
+        const consoleError = vi
+            .spyOn(console, 'error')
+            .mockImplementation(() => undefined)
         const failure = new Error('boom')
         const registry: Record<string, TerminalCommand> = {
             broken: {
@@ -74,7 +74,7 @@ describe('runCommand', () => {
     })
 
     test('commands receive their arguments and the context', () => {
-        const run = mock(() => null)
+        const run = vi.fn(() => null)
         runCommand('cd   blog', ctx, { cd: { description: '', run } })
         expect(run).toHaveBeenCalledWith('blog', ctx)
     })

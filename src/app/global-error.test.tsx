@@ -1,12 +1,12 @@
-import { expect, mock, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, test, vi } from 'vitest'
 
 import { site } from '@/features/content/content'
 
-void mock.module('@jubstaa/glitchtip/next', () => ({
+vi.mock('@jubstaa/glitchtip/next', () => ({
     reportRenderError: () => {},
 }))
-void mock.module('@/styles/fonts', () => ({
+vi.mock('@/styles/fonts', () => ({
     fontVariables: 'hermit-variable hermit-italic-variable',
 }))
 

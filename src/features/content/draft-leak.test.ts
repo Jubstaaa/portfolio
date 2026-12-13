@@ -1,26 +1,32 @@
-import { expect, mock, test } from 'bun:test'
+import { expect, test, vi } from 'vitest'
 
-import * as real from '#site/content'
-
-const published = real.posts[0]
-if (!published) throw new Error('fixture: no published post')
-
-const draft = {
-    ...published,
-    draft: true,
-    path: '/blog/secret-draft',
-    slug: 'secret-draft',
-    title: 'Secret Draft Title',
-}
-
-void mock.module('#site/content', () => ({
-    ...real,
-    posts: [...real.posts, draft],
-}))
+vi.mock(import('#site/content'), async importOriginal => {
+    const real = await importOriginal()
+    const published = real.posts[0]
+    if (!published) throw new Error('fixture: no published post')
+    return {
+        ...real,
+        posts: [
+            ...real.posts,
+            {
+                ...published,
+                draft: true,
+                path: '/blog/secret-draft',
+                slug: 'secret-draft',
+                title: 'Secret Draft Title',
+            },
+        ],
+    }
+})
 
 const { default: sitemap } = await import('@/app/sitemap')
 const { buildRss } = await import('./rss')
 const { getPostBySlug, getPublishedPosts } = await import('./content')
+const { posts } = await import('#site/content')
+
+test('the mocked content holds the draft fixture', () => {
+    expect(posts.some(post => post.slug === 'secret-draft')).toBe(true)
+})
 
 test('a draft post never reaches the RSS feed', () => {
     const xml = buildRss()

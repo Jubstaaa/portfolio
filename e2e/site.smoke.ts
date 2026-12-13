@@ -1,11 +1,9 @@
-import { describe, expect, setDefaultTimeout, test } from 'bun:test'
+import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
 
 const { SMOKE_BASE_URL: base } = z
     .object({ SMOKE_BASE_URL: z.url() })
     .parse(process.env)
-
-setDefaultTimeout(30_000)
 
 function get(path: string): Promise<Response> {
     return fetch(base + path, { signal: AbortSignal.timeout(10_000) })

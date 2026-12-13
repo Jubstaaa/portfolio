@@ -1,7 +1,7 @@
 {
     "extends": "@jubstaa/config/tsconfig/next",
     "compilerOptions": {
-        "types": ["node", "bun"],
+        "types": ["node"],
         "jsx": "react-jsx",
         "paths": {
             "@/*": ["./src/*"],
