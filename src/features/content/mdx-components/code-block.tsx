@@ -25,26 +25,30 @@ export function CodeBlock({
 
     const onCopy = useCallback(() => {
         const text = preRef.current?.innerText ?? ''
-        if (!text) return
+
+        if (!text) {
+            return
+        }
+
         copy(text)
     }, [copy])
 
     return (
         <div className="group relative my-6">
             <pre
+                ref={preRef}
                 className={cn(
                     'hairline bg-muted overflow-x-auto rounded-md border p-4 text-[0.85rem] leading-relaxed',
                     className
                 )}
-                ref={preRef}
                 {...rest}>
                 {children}
             </pre>
             <Button
                 aria-label={COPY_CODE_LABEL[status]}
                 className="bg-background absolute top-2 right-2 opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 focus-visible:opacity-100"
-                onClick={onCopy}
-                size="icon-sm">
+                size="icon-sm"
+                onClick={onCopy}>
                 <CopyStatusIcon status={status} />
             </Button>
         </div>

@@ -31,10 +31,10 @@ export function CopyEmail({ className, email }: CopyEmailProps) {
             <Button
                 aria-label={COPY_EMAIL_LABEL[status]}
                 className="transition-token"
+                size="icon-sm"
                 onClick={() => {
                     copy(email)
-                }}
-                size="icon-sm">
+                }}>
                 <CopyStatusIcon status={status} />
             </Button>
             <span

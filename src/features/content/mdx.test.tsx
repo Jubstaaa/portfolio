@@ -14,12 +14,14 @@ describe('Mdx', () => {
         const html = renderToStaticMarkup(
             <Mdx code={code} components={{ Badge: () => <b>ok</b> }} />
         )
+
         expect(html).toContain('Hello')
         expect(html).toContain('<b>ok</b>')
     })
 
     test('reuses the compiled component for identical code', async () => {
         const code = await toCode('plain text')
+
         expect(renderToStaticMarkup(<Mdx code={code} />)).toBe(
             renderToStaticMarkup(<Mdx code={code} />)
         )

@@ -35,23 +35,23 @@ export function SearchDialog() {
             <Button
                 aria-keyshortcuts="Meta+K Control+K"
                 aria-label="Search posts and projects"
+                size="icon"
+                variant="ghost"
                 onClick={() => {
                     setOpen(true)
-                }}
-                size="icon"
-                variant="ghost">
+                }}>
                 <SearchIcon />
             </Button>
             <CommandDialog
                 description="Search posts and projects"
-                onOpenChange={setOpen}
                 open={open}
-                title="Search">
+                title="Search"
+                onOpenChange={setOpen}>
                 <Command shouldFilter={false}>
                     <CommandInput
-                        onValueChange={setQuery}
                         placeholder="grep posts and projects…"
                         value={query}
+                        onValueChange={setQuery}
                     />
                     <CommandList>
                         {query.trim() ? (
@@ -62,11 +62,11 @@ export function SearchDialog() {
                         {hits.map(hit => (
                             <CommandItem
                                 key={hit.url}
+                                value={hit.url}
                                 onSelect={() => {
                                     setOpen(false)
                                     router.push(hit.url)
-                                }}
-                                value={hit.url}>
+                                }}>
                                 <div className="flex min-w-0 flex-col gap-1">
                                     <span className="text-foreground">
                                         {hit.title}

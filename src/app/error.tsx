@@ -53,8 +53,8 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
                     <p>
                         <button
                             className={LINK_CLASS}
-                            onClick={retry}
-                            type="button">
+                            type="button"
+                            onClick={retry}>
                             ./reset
                         </button>
                         <span
@@ -75,6 +75,9 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
 }
 
 function errorDigest(error: unknown): string | undefined {
-    if (!(error instanceof Error) || !('digest' in error)) return undefined
+    if (!(error instanceof Error) || !('digest' in error)) {
+        return undefined
+    }
+
     return typeof error.digest === 'string' ? error.digest : undefined
 }

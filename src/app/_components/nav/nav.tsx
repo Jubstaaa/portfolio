@@ -44,8 +44,8 @@ export function Nav() {
                         <ul className="flex items-center gap-5 text-sm">
                             {site.nav.map(item => (
                                 <NavItem
-                                    href={item.href}
                                     key={item.href}
+                                    href={item.href}
                                     label={item.label}
                                     pathname={pathname}
                                     variant="desktop"
@@ -55,7 +55,7 @@ export function Nav() {
                     </nav>
                     <SearchDialog />
                     <ThemeToggle />
-                    <Dialog onOpenChange={onOpenChange} open={open}>
+                    <Dialog open={open} onOpenChange={onOpenChange}>
                         <DialogTrigger asChild>
                             <Button
                                 aria-label="Open menu"
@@ -70,8 +70,8 @@ export function Nav() {
                             </Button>
                         </DialogTrigger>
                         <MobileMenu
-                            onNavigate={closeMenu}
                             pathname={pathname}
+                            onNavigate={closeMenu}
                         />
                     </Dialog>
                 </div>
@@ -116,12 +116,12 @@ function MobileMenu({
                 <ul className="flex flex-col gap-5 text-lg">
                     {site.nav.map(item => (
                         <NavItem
-                            href={item.href}
                             key={item.href}
+                            href={item.href}
                             label={item.label}
-                            onNavigate={onNavigate}
                             pathname={pathname}
                             variant="mobile"
+                            onNavigate={onNavigate}
                         />
                     ))}
                 </ul>

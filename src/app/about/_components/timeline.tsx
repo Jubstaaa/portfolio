@@ -27,8 +27,8 @@ export function Timeline<T extends TimelineEntry>({
         <ol className={cn('flex flex-col', className)}>
             {items.map(item => (
                 <TimelineRow
-                    dateRange={`${formatMonth(item.start)} — ${formatMonth(item.end)}`}
-                    key={item.slug}>
+                    key={item.slug}
+                    dateRange={`${formatMonth(item.start)} — ${formatMonth(item.end)}`}>
                     {renderContent(item)}
                 </TimelineRow>
             ))}

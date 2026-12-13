@@ -45,7 +45,10 @@ export function InteractiveTerminal({
     useTerminalFocus(inputRef, skipIntro)
 
     useEffect(() => {
-        if (entries.length === 0) return
+        if (entries.length === 0) {
+            return
+        }
+
         inputRef.current?.scrollIntoView({ block: 'nearest' })
     }, [entries])
 
@@ -57,8 +60,9 @@ export function InteractiveTerminal({
                 className
             )}
             onAnimationEnd={event => {
-                if (event.animationName === 'terminal-glitch')
+                if (event.animationName === 'terminal-glitch') {
                     setGlitching(false)
+                }
             }}>
             {cleared ? null : (
                 <div
@@ -73,7 +77,7 @@ export function InteractiveTerminal({
                 aria-live="polite"
                 className="mb-3 flex flex-col gap-3 empty:mb-0">
                 {entries.map(entry => (
-                    <TerminalLine command={entry.command} key={entry.id}>
+                    <TerminalLine key={entry.id} command={entry.command}>
                         {entry.output}
                     </TerminalLine>
                 ))}
@@ -82,15 +86,19 @@ export function InteractiveTerminal({
             <label className="flex cursor-default items-center">
                 <TerminalCaret />
                 <input
+                    ref={inputRef}
                     aria-label="terminal input — type 'help' for commands"
                     autoCapitalize="off"
                     autoComplete="off"
-                    autoCorrect="off"
 
+                    autoCorrect="off"
                     className="text-foreground min-w-0 cursor-default bg-transparent p-0 caret-transparent outline-none!"
                     enterKeyHint="go"
                     id="terminal-input"
                     name="terminal-input"
+                    spellCheck={false}
+                    style={{ width: `${input.length}ch` }}
+                    value={input}
                     onBlur={() => {
                         setFocused(false)
                     }}
@@ -101,10 +109,6 @@ export function InteractiveTerminal({
                         setFocused(true)
                     }}
                     onKeyDown={handleKeyDown}
-                    ref={inputRef}
-                    spellCheck={false}
-                    style={{ width: `${input.length}ch` }}
-                    value={input}
                 />
                 <span
                     aria-hidden

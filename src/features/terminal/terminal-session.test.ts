@@ -18,7 +18,9 @@ test('the transcript and the history are both bounded', () => {
         appendEntry(`cmd ${i}`, null)
         pushHistory(`cmd ${i}`)
     }
+
     const { entries, history } = getSessionState()
+
     expect(entries.length).toBe(200)
     expect(history.length).toBe(100)
 

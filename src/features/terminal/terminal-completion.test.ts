@@ -23,7 +23,11 @@ describe('startCompletion', () => {
 
     test('several matches open a cycle and list every one of them', () => {
         const start = startCompletion('c', NAMES)
-        if (start.kind !== 'cycle') throw new Error(`got ${start.kind}`)
+
+        if (start.kind !== 'cycle') {
+            throw new Error(`got ${start.kind}`)
+        }
+
         expect(start.listing).toEqual(['cat', 'cd', 'clear'])
         expect(start.session.index).toBe(0)
         expect(completionValue(start.session)).toBe('cat ')
@@ -33,13 +37,18 @@ describe('startCompletion', () => {
 describe('nextCompletion', () => {
     const session = () => {
         const start = startCompletion('c', NAMES)
-        if (start.kind !== 'cycle') throw new Error(`got ${start.kind}`)
+
+        if (start.kind !== 'cycle') {
+            throw new Error(`got ${start.kind}`)
+        }
+
         return start.session
     }
 
     test('advances one match per call and wraps at the end', () => {
         let current = session()
         const seen = [completionValue(current)]
+
         for (let i = 0; i < 3; i += 1) {
             current = nextCompletion(current)
             seen.push(completionValue(current))
@@ -50,12 +59,14 @@ describe('nextCompletion', () => {
 
     test('does not mutate the session it was given', () => {
         const original = session()
+
         nextCompletion(original)
         expect(original.index).toBe(0)
     })
 
     test('an empty match set cannot divide by zero', () => {
         const empty = { build: (m: string) => m, index: 0, matches: [] }
+
         expect(nextCompletion(empty).index).toBe(0)
         expect(completionValue(empty)).toBeNull()
     })

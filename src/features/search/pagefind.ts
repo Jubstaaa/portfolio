@@ -24,11 +24,15 @@ let runtime: Promise<Pagefind> | undefined
 export async function searchSite(term: string): Promise<null | SearchHit[]> {
     const pagefind = await loadPagefind()
     const search = await pagefind.debouncedSearch(term)
-    if (!search) return null
+
+    if (!search) {
+        return null
+    }
 
     const pages = await Promise.all(
         search.results.slice(0, MAX_HITS).map(result => result.data())
     )
+
     return pages.map(page => ({
         excerpt: page.plain_excerpt,
         title: page.meta.title ?? cleanUrl(page.url),
@@ -42,5 +46,6 @@ function cleanUrl(url: string): string {
 
 function loadPagefind(): Promise<Pagefind> {
     runtime ??= import(/* turbopackIgnore: true */ PAGEFIND_PATH)
+
     return runtime
 }

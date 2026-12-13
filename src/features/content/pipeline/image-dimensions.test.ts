@@ -18,12 +18,14 @@ function img(properties: Element['properties']): Element {
 
 async function publicRoot(files: Record<string, Buffer | string>) {
     const root = await mkdtemp(join(tmpdir(), 'portfolio-images-'))
+
     await mkdir(join(root, 'images'))
     await Promise.all(
         Object.entries(files).map(([name, content]) =>
             writeFile(join(root, 'images', name), content)
         )
     )
+
     return root
 }
 
@@ -34,6 +36,7 @@ test('reads the intrinsic size of an image', async () => {
         .png()
         .toBuffer()
     const root = await publicRoot({ 'a.png': png })
+
     expect(await readImageDimensions('/images/a.png', root)).toEqual({
         height: 2,
         width: 3,
@@ -46,6 +49,7 @@ test('stamps the intrinsic size on every body image', async () => {
     ).metadata()
     const a = img({ src: COVER })
     const b = img({ src: COVER })
+
     await stampImageDimensions({ children: [a, b], type: 'root' })
     expect(a.properties).toMatchObject({ height, width })
     expect(b.properties).toMatchObject({ height, width })
@@ -53,6 +57,7 @@ test('stamps the intrinsic size on every body image', async () => {
 
 test('keeps dimensions an author already wrote', async () => {
     const node = img({ height: 10, src: COVER, width: 20 })
+
     await stampImageDimensions({ children: [node], type: 'root' })
     expect(node.properties).toMatchObject({ height: 10, width: 20 })
 })
@@ -65,6 +70,7 @@ test('fails the build on a body image that is not a content image', async () => 
     const failure = await stampImageDimensions(tree).catch(
         (error: unknown) => error
     )
+
     expect(failure).toBeInstanceOf(Error)
     expect(String(failure)).toContain('/images/')
 })
@@ -74,5 +80,6 @@ test('names the image when the file is not one', async () => {
     const failure = await readImageDimensions('/images/broken.png', root).catch(
         (error: unknown) => error
     )
+
     expect(String(failure)).toContain('/images/broken.png')
 })

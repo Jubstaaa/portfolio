@@ -12,12 +12,14 @@ const image = {
 
 test('the LCP cover is fetched eagerly at high priority', () => {
     const html = renderToStaticMarkup(<ContentImage {...image} lcpCandidate />)
+
     expect(html).toContain('fetchPriority="high"')
     expect(html).toContain('loading="eager"')
 })
 
 test('a cover that is not the LCP candidate stays lazy', () => {
     const html = renderToStaticMarkup(<ContentImage {...image} />)
+
     expect(html).not.toContain('fetchPriority')
     expect(html).toContain('loading="lazy"')
 })

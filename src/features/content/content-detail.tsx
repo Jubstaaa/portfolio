@@ -100,7 +100,7 @@ export function ContentDetail({
                             <SectionHeading title="highlights" />
                             <ul className="text-foreground space-y-2">
                                 {highlights.map(h => (
-                                    <li className="arrow-bullet" key={h}>
+                                    <li key={h} className="arrow-bullet">
                                         {h}
                                     </li>
                                 ))}

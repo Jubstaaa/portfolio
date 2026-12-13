@@ -25,24 +25,28 @@ function tags(tree: Root): string[] {
 describe('normalizeHeadings', () => {
     test('demotes a body that starts at h1', () => {
         const tree = doc('h1', 'h2', 'p', 'h3')
+
         normalizeHeadings(tree)
         expect(tags(tree)).toEqual(['h2', 'h3', 'p', 'h4'])
     })
 
     test('leaves a body that already starts at h2', () => {
         const tree = doc('h2', 'h3')
+
         normalizeHeadings(tree)
         expect(tags(tree)).toEqual(['h2', 'h3'])
     })
 
     test('promotes a body whose top heading is deeper than h2', () => {
         const tree = doc('h3', 'h4')
+
         normalizeHeadings(tree)
         expect(tags(tree)).toEqual(['h2', 'h3'])
     })
 
     test('ignores a body without headings', () => {
         const tree = doc('p')
+
         normalizeHeadings(tree)
         expect(tags(tree)).toEqual(['p'])
     })

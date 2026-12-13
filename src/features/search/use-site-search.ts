@@ -14,26 +14,41 @@ export function useSiteSearch(query: string): SiteSearch {
     const term = query.trim()
 
     useEffect(() => {
-        if (!term || resolved.has(term)) return
+        if (!term || resolved.has(term)) {
+            return
+        }
+
         let current = true
+
         const settle = (hits: SearchHit[]) => {
             resolved.set(term, hits)
-            if (current) setLatest(hits)
+
+            if (current) {
+                setLatest(hits)
+            }
         }
+
         searchSite(term)
             .then(found => {
-                if (found) settle(found)
+                if (found) {
+                    settle(found)
+                }
             })
             .catch((error: unknown) => {
                 console.error('search: index unavailable', error)
                 settle([])
             })
+
         return () => {
             current = false
         }
     }, [term])
 
-    if (!term) return { hits: [], loading: false }
+    if (!term) {
+        return { hits: [], loading: false }
+    }
+
     const hits = resolved.get(term)
+
     return hits ? { hits, loading: false } : { hits: latest, loading: true }
 }

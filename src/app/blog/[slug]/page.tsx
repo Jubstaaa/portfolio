@@ -28,7 +28,10 @@ export default async function BlogDetailPage({
 }: PageProps<'/blog/[slug]'>) {
     const { slug } = await params
     const post = getPostBySlug(slug)
-    if (!post) notFound()
+
+    if (!post) {
+        notFound()
+    }
 
     const published = getPublishedPosts()
     const { next, prev } = getAdjacent(published, post)
@@ -101,7 +104,11 @@ export async function generateMetadata({
 }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
     const { slug } = await params
     const post = getPostBySlug(slug)
-    if (!post) return {}
+
+    if (!post) {
+        return {}
+    }
+
     return buildMetadata({
         authors: [site.name],
         description: post.description,

@@ -46,11 +46,14 @@ export async function renderOgImage({
     const jpeg = await sharp(png)
         .jpeg({ mozjpeg: true, quality: 84 })
         .toBuffer()
+
     return new Response(new Uint8Array(jpeg))
 }
 
 async function loadCover(src?: string): Promise<string | undefined> {
-    if (!src) return undefined
+    if (!src) {
+        return undefined
+    }
 
     const png = await sharp(await readImageBytes(src))
         .resize(OG_SIZE.width, OG_SIZE.height, { fit: 'cover' })
@@ -66,6 +69,7 @@ type OgFont = Awaited<ReturnType<typeof readFonts>>[number]
 
 function loadFonts(): Promise<OgFont[]> {
     fontsPromise ??= readFonts()
+
     return fontsPromise
 }
 
@@ -74,6 +78,7 @@ async function readFonts() {
         readFile(join(FONT_DIR, 'Hermit-Regular.otf')),
         readFile(join(FONT_DIR, 'Hermit-Bold.otf')),
     ])
+
     return [
         {
             data: regular,

@@ -11,7 +11,10 @@ interface RelatedPostsProps {
 }
 
 export function RelatedPosts({ posts }: RelatedPostsProps) {
-    if (posts.length === 0) return null
+    if (posts.length === 0) {
+        return null
+    }
+
     return (
         <aside aria-label="Related posts" className="space-y-4">
             <SectionHeading title="related" />

@@ -57,6 +57,7 @@ const posts = defineCollection({
         })
         .transform(data => {
             const slug = posix.basename(data.slug)
+
             return { ...data, path: `/blog/${slug}`, slug }
         }),
 })
@@ -79,6 +80,7 @@ const projects = defineCollection({
         })
         .transform((data, { meta }) => {
             const slug = posix.parse(meta.path).name
+
             return { ...data, path: `/projects/${slug}`, slug }
         }),
 })
@@ -97,9 +99,10 @@ const experiences = defineCollection({
             start: s.string().refine(isYearMonth, 'expected YYYY-MM'),
             summary: s.string(),
         })
-        .transform((data, { meta }) => {
-            return { ...data, slug: posix.parse(meta.path).name }
-        }),
+        .transform((data, { meta }) => ({
+            ...data,
+            slug: posix.parse(meta.path).name,
+        })),
 })
 
 const education = defineCollection({
@@ -115,9 +118,10 @@ const education = defineCollection({
             school: s.string(),
             start: s.string().refine(isYearMonth, 'expected YYYY-MM'),
         })
-        .transform((data, { meta }) => {
-            return { ...data, slug: posix.parse(meta.path).name }
-        }),
+        .transform((data, { meta }) => ({
+            ...data,
+            slug: posix.parse(meta.path).name,
+        })),
 })
 
 const skills = defineCollection({

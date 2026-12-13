@@ -14,6 +14,7 @@ test.each([
     'mailto:me@example.com',
 ])('opens %p in a new tab with a muted arrow', href => {
     const html = render(href)
+
     expect(html).toContain('target="_blank"')
     expect(html.match(/↗/g)).toHaveLength(1)
     expect(html).toMatch(/class="[^"]*text-muted-foreground[^"]*"[^>]*>↗/)
@@ -23,6 +24,7 @@ test.each(['/blog/post', '#section', 'relative/path'])(
     'keeps %p in the site without an arrow',
     href => {
         const html = render(href)
+
         expect(html).not.toContain('target="_blank"')
         expect(html).not.toContain('↗')
     }

@@ -4,7 +4,10 @@ import Link from 'next/link'
 import { navLabel } from '@/features/content/site'
 
 export function isActive(pathname: string, href: string): boolean {
-    if (href === '/') return pathname === '/'
+    if (href === '/') {
+        return pathname === '/'
+    }
+
     return pathname === href || pathname.startsWith(`${href}/`)
 }
 
@@ -38,6 +41,7 @@ export function NavItem({
 }: NavItemProps) {
     const active = isActive(pathname, href)
     const styles = NAV_ITEM_VARIANT[variant]
+
     return (
         <li>
             <Link

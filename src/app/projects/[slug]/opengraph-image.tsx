@@ -12,7 +12,11 @@ export default async function ProjectOgImage({
 }: Pick<PageProps<'/projects/[slug]'>, 'params'>) {
     const { slug } = await params
     const project = getProjectBySlug(slug)
-    if (!project) notFound()
+
+    if (!project) {
+        notFound()
+    }
+
     return renderOgImage({
         eyebrow: project.category,
         segment: 'projects',

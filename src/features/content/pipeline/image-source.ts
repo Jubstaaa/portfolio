@@ -10,6 +10,7 @@ export async function readImageBytes(
     root: string = PUBLIC_DIR
 ): Promise<Buffer> {
     const file = resolve(join(root, src))
+
     if (
         !src.startsWith(CONTENT_IMAGE_PREFIX) ||
         relative(join(root, CONTENT_IMAGE_PREFIX), file).startsWith('..')
@@ -18,6 +19,7 @@ export async function readImageBytes(
             `${src}: content images live under ${CONTENT_IMAGE_PREFIX}`
         )
     }
+
     try {
         return await readFile(file)
     } catch (cause) {

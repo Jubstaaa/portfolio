@@ -9,6 +9,7 @@ interface SeriesNavProps {
 
 export function SeriesNav({ current, parts }: SeriesNavProps) {
     const index = parts.findIndex(part => part.slug === current.slug)
+
     return (
         <nav
             aria-label={`Series: ${current.series ?? ''}`}

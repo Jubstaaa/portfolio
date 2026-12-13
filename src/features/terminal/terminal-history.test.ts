@@ -18,6 +18,7 @@ describe('historyUp', () => {
 
     test('further presses walk back and then stop at the oldest entry', () => {
         let cursor = { draft: 'd', index: 1 }
+
         expect(historyUp(cursor, HISTORY, 'ignored')).toEqual({
             cursor: { draft: 'd', index: 0 },
             value: 'help',
@@ -54,16 +55,28 @@ describe('historyDown', () => {
 
 test('up then down returns the draft untouched', () => {
     const up = historyUp(IDLE_CURSOR, HISTORY, 'git stat')
-    if (!up) throw new Error('expected ArrowUp to be handled')
+
+    if (!up) {
+        throw new Error('expected ArrowUp to be handled')
+    }
+
     let cursor = up.cursor
+
     for (const _ of HISTORY) {
         const down = historyDown(cursor, HISTORY)
-        if (!down) throw new Error('expected ArrowDown to be handled')
+
+        if (!down) {
+            throw new Error('expected ArrowDown to be handled')
+        }
+
         cursor = down.cursor
+
         if (cursor.index === -1) {
             expect(down.value).toBe('git stat')
+
             return
         }
     }
+
     throw new Error('never returned to the draft')
 })

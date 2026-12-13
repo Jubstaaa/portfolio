@@ -22,6 +22,7 @@ export function getAllProjects(): Project[] {
     return projects.toSorted((a, b) => {
         const ao = a.order ?? Number.POSITIVE_INFINITY
         const bo = b.order ?? Number.POSITIVE_INFINITY
+
         return ao - bo
     })
 }
@@ -68,10 +69,15 @@ export function getAdjacent<T extends { slug: string }>(
     order: 'display-order' | 'newest-first' = 'newest-first'
 ): { next?: T; prev?: T } {
     const index = list.findIndex(item => item.slug === current.slug)
-    if (index === -1) return {}
+
+    if (index === -1) {
+        return {}
+    }
+
     const step = order === 'newest-first' ? 1 : -1
     const prev = list[index + step]
     const next = list[index - step]
+
     return { ...(prev ? { prev } : {}), ...(next ? { next } : {}) }
 }
 
@@ -91,7 +97,11 @@ export function getSkillsByCategory(): Partial<
 
 export function getSocialHref(label: string): string {
     const social = socials.find(entry => entry.label === label)
-    if (!social) throw new Error(`no "${label}" entry in socials.json`)
+
+    if (!social) {
+        throw new Error(`no "${label}" entry in socials.json`)
+    }
+
     return social.href
 }
 
@@ -110,6 +120,7 @@ export function selectRelated(
     const score = (post: Post) =>
         post.tags.filter(tag => tags.has(tag)).length * 2 +
         (post.category === current.category ? 1 : 0)
+
     return published
         .filter(
             post =>
@@ -125,9 +136,13 @@ export function selectSeries(
     published: readonly Post[],
     current: Post
 ): Post[] {
-    if (!current.series) return []
+    if (!current.series) {
+        return []
+    }
+
     const parts = published
         .filter(post => post.series === current.series)
         .toReversed()
+
     return parts.length > 1 ? parts : []
 }

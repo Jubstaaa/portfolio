@@ -7,7 +7,10 @@ interface AdjacentNavProps {
 }
 
 export function AdjacentNav({ ariaLabel, next, prev }: AdjacentNavProps) {
-    if (!prev && !next) return null
+    if (!prev && !next) {
+        return null
+    }
+
     return (
         <nav
             aria-label={ariaLabel}

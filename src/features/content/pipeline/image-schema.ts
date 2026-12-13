@@ -15,7 +15,9 @@ export const imageSchema = s
                 message: `${data.src}: content images live under ${CONTENT_IMAGE_PREFIX}`,
                 path: ['src'],
             })
+
             return z.NEVER
         }
+
         return { ...data, ...(await readImageDimensions(data.src)) }
     })

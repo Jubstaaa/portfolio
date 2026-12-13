@@ -3,7 +3,11 @@ import { expect, test, vi } from 'vitest'
 vi.mock(import('#site/content'), async importOriginal => {
     const real = await importOriginal()
     const published = real.posts[0]
-    if (!published) throw new Error('fixture: no published post')
+
+    if (!published) {
+        throw new Error('fixture: no published post')
+    }
+
     return {
         ...real,
         posts: [
@@ -30,12 +34,14 @@ test('the mocked content holds the draft fixture', () => {
 
 test('a draft post never reaches the RSS feed', () => {
     const xml = buildRss()
+
     expect(xml).not.toContain('secret-draft')
     expect(xml).not.toContain('Secret Draft Title')
 })
 
 test('a draft post never reaches the sitemap', () => {
     const urls = sitemap().map(entry => entry.url)
+
     expect(urls.some(url => url.includes('secret-draft'))).toBe(false)
 })
 

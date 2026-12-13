@@ -24,6 +24,7 @@ if (!root || !outRoot) {
 }
 
 const outFromRoot = relative(resolve(root), resolve(outRoot))
+
 if (!outFromRoot.startsWith('..')) {
     console.error('the output folder must be outside the source folder')
     process.exit(1)
@@ -44,15 +45,19 @@ const targetOf = (file: string): string =>
     })
 
 const sourceByTarget = new Map<string, string>()
+
 for (const file of files) {
     const target = targetOf(file)
     const other = sourceByTarget.get(target)
+
     if (other) {
         console.error(`${file} and ${other} would both write ${target}`)
         process.exit(1)
     }
+
     sourceByTarget.set(target, file)
 }
+
 let before = 0
 let after = 0
 let written = 0
@@ -73,6 +78,7 @@ for (const file of files) {
     before += original
 
     const target = targetOf(file)
+
     await mkdir(dirname(target), { recursive: true })
 
     if (!isWebp || buffer.length <= original * (1 - MIN_GAIN)) {
@@ -86,6 +92,7 @@ for (const file of files) {
 }
 
 const saved = before ? Math.round((1 - after / before) * 100) : 0
+
 console.log(
     `${files.length} images · ${written} written · ` +
         `${(before / 1048576).toFixed(2)} MB -> ${(after / 1048576).toFixed(2)} MB (${saved}% smaller)`

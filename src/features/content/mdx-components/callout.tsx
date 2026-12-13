@@ -57,6 +57,7 @@ function Callout({ children, label, tone = 'note' }: CalloutProps) {
     const labelText = label ?? tone
     const labelClass =
         tone === 'warn' ? 'text-warning' : 'text-muted-foreground'
+
     return (
         <aside
             className={cn('my-6 text-sm leading-relaxed', 'text-foreground')}

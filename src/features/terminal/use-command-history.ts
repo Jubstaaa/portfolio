@@ -25,10 +25,14 @@ export function useCommandHistory({
         event: KeyboardEvent<HTMLInputElement>,
         result: null | { cursor: HistoryCursor; value: string }
     ): boolean => {
-        if (!result) return false
+        if (!result) {
+            return false
+        }
+
         event.preventDefault()
         cursorRef.current = result.cursor
         setInput(result.value)
+
         return true
     }
 

@@ -23,10 +23,10 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
                 isDark ? 'Switch to light theme' : 'Switch to dark theme'
             }
             className={cn('transition-token', className)}
+            size="icon"
             onClick={() => {
                 setTheme(isDark ? 'light' : 'dark')
-            }}
-            size="icon">
+            }}>
             <Sun
                 aria-hidden
                 className={cn(

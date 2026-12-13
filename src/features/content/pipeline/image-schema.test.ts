@@ -10,6 +10,7 @@ test('stamps the intrinsic size on a content image', async () => {
     const { height, width } = await sharp(
         await readImageBytes(COVER, PUBLIC_DIR)
     ).metadata()
+
     expect(await imageSchema.parseAsync({ alt: 'a', src: COVER })).toEqual({
         alt: 'a',
         height,

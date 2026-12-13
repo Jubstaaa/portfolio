@@ -26,6 +26,7 @@ export const funCommands: Record<string, TerminalCommand> = {
         hidden: true,
         run: args => {
             const target = args.trim().replace(/^\.\//, '')
+
             if (target === 'secret.txt') {
                 return (
                     <CommandLine>
@@ -35,12 +36,15 @@ export const funCommands: Record<string, TerminalCommand> = {
                     </CommandLine>
                 )
             }
+
             if (target === '.env') {
                 return <CommandPre>{ENV_OUTPUT}</CommandPre>
             }
+
             if (target === '.git' || target === '.git/') {
                 return <CommandLine>{'cat: .git: Is a directory'}</CommandLine>
             }
+
             return (
                 <CommandLine>{`cat: ${target || 'missing operand'}: no such file or directory`}</CommandLine>
             )
@@ -56,6 +60,7 @@ export const funCommands: Record<string, TerminalCommand> = {
         hidden: true,
         run: args => {
             const sub = args.trim().split(/\s+/)[0] ?? ''
+
             if (sub === 'status') {
                 return (
                     <>
@@ -66,6 +71,7 @@ export const funCommands: Record<string, TerminalCommand> = {
                     </>
                 )
             }
+
             if (sub === 'push') {
                 return (
                     <CommandLine>
@@ -73,9 +79,11 @@ export const funCommands: Record<string, TerminalCommand> = {
                     </CommandLine>
                 )
             }
+
             if (!sub) {
                 return <CommandLine>{'usage: git <command>'}</CommandLine>
             }
+
             return (
                 <CommandLine>{`git: '${sub}' is not a git command. but nice try.`}</CommandLine>
             )
@@ -116,10 +124,12 @@ export const funCommands: Record<string, TerminalCommand> = {
         run: (args, ctx) => {
             if (args.startsWith('-rf')) {
                 ctx.glitch()
+
                 return (
                     <CommandLine>{'site deleted. just kidding.'}</CommandLine>
                 )
             }
+
             return <CommandLine>{'rm: permission denied'}</CommandLine>
         },
     },

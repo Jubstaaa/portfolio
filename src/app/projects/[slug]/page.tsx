@@ -21,7 +21,11 @@ export async function generateMetadata({
 }: PageProps<'/projects/[slug]'>): Promise<Metadata> {
     const { slug } = await params
     const project = getProjectBySlug(slug)
-    if (!project) return {}
+
+    if (!project) {
+        return {}
+    }
+
     return buildMetadata({
         authors: [site.name],
         description: project.summary,
@@ -40,7 +44,10 @@ export default async function ProjectDetailPage({
 }: PageProps<'/projects/[slug]'>) {
     const { slug } = await params
     const project = getProjectBySlug(slug)
-    if (!project) notFound()
+
+    if (!project) {
+        notFound()
+    }
 
     const cover = project.images[0]
     const { next, prev } = getAdjacent(

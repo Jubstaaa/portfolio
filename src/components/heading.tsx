@@ -4,6 +4,7 @@ interface HeadingProps {
     as?: 'h1' | 'h2' | 'h3'
     title: ReactNode
 }
+
 export function Heading({ as = 'h2', title }: HeadingProps) {
     const Tag = as
 

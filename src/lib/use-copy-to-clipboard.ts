@@ -10,17 +10,24 @@ export function useCopyToClipboard() {
     const [status, setStatus] = useState<CopyStatus>('idle')
     const timeoutRef = useRef<null | ReturnType<typeof setTimeout>>(null)
 
-    useEffect(() => {
-        return () => {
-            if (timeoutRef.current) clearTimeout(timeoutRef.current)
-        }
-    }, [])
+    useEffect(
+        () => () => {
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current)
+            }
+        },
+        []
+    )
 
     const copy = useCallback(
         (text: string) => {
             void writeText(text).then(written => {
                 setStatus(written ? 'copied' : 'failed')
-                if (timeoutRef.current) clearTimeout(timeoutRef.current)
+
+                if (timeoutRef.current) {
+                    clearTimeout(timeoutRef.current)
+                }
+
                 timeoutRef.current = setTimeout(() => {
                     setStatus('idle')
                 }, RESET_AFTER_MS)

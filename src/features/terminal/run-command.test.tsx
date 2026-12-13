@@ -12,7 +12,10 @@ const ctx: CommandContext = {
 }
 
 function textOf(result: ReturnType<typeof runCommand>): string {
-    if (result.kind !== 'entry') throw new Error(`no output: ${result.kind}`)
+    if (result.kind !== 'entry') {
+        throw new Error(`no output: ${result.kind}`)
+    }
+
     return renderToStaticMarkup(result.output).replaceAll(/<[^>]+>/g, '')
 }
 
@@ -34,6 +37,7 @@ describe('runCommand', () => {
 
     test('a known command renders its output under the trimmed input', () => {
         const result = runCommand('  echo hello ', ctx)
+
         expect(result.kind === 'entry' && result.command).toBe('echo hello')
         expect(textOf(result)).toBe('hello')
     })
@@ -75,6 +79,7 @@ describe('runCommand', () => {
 
     test('commands receive their arguments and the context', () => {
         const run = vi.fn(() => null)
+
         runCommand('cd   blog', ctx, { cd: { description: '', run } })
         expect(run).toHaveBeenCalledWith('blog', ctx)
     })

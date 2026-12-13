@@ -49,6 +49,7 @@ describe('getCompletions', () => {
 
     test('completes a unique command with a trailing space', () => {
         const completion = getCompletions('hel', names)
+
         expect(completion?.matches).toEqual(['help'])
         expect(completion?.build('help')).toBe('help ')
     })
