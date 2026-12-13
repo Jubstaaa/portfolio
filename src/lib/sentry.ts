@@ -1,5 +1,10 @@
 import type { init } from '@sentry/nextjs'
 
+const DISABLED_INTEGRATIONS = new Set([
+    'BrowserSession',
+    'NextjsClientStackFrameNormalization',
+])
+
 export const sentryOptions = {
     dataCollection: {
         cookies: false,
@@ -28,7 +33,7 @@ export const sentryOptions = {
         'Non-Error promise rejection captured',
     ],
     integrations: integrations =>
-        integrations.filter(({ name }) => name !== 'BrowserSession'),
+        integrations.filter(({ name }) => !DISABLED_INTEGRATIONS.has(name)),
     maxBreadcrumbs: 0,
     release: process.env.NEXT_PUBLIC_RELEASE_ID,
     sendClientReports: false,

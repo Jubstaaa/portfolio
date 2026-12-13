@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
         loader: 'custom',
     },
     output: 'export',
+    productionBrowserSourceMaps: true,
     transpilePackages: ['next-image-export-optimizer'],
 }
 
