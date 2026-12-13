@@ -28,14 +28,15 @@ export function IntroTranscript({ commands }: IntroTranscriptProps) {
             '--typing-index': index,
             '--typing-offset': offset,
         }
+
         return (
             <TerminalLine
+                key={command}
                 command={
                     <span className="terminal-typing" style={style}>
                         {command}
                     </span>
-                }
-                key={command}>
+                }>
                 {renderCommandOutput(command)}
             </TerminalLine>
         )
@@ -44,9 +45,12 @@ export function IntroTranscript({ commands }: IntroTranscriptProps) {
 
 export function typingSchedule(commands: readonly string[]): TypedCommand[] {
     let offset = 0
+
     return commands.map((command, index) => {
         const typed = { chars: command.length, command, index, offset }
+
         offset += command.length
+
         return typed
     })
 }

@@ -4,6 +4,7 @@ interface JsonLdProps {
     data: WithContext<Thing>
     id: string
 }
+
 export function JsonLd({ data, id }: JsonLdProps) {
     return (
         <script

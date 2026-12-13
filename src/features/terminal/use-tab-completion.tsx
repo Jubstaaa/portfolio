@@ -31,20 +31,30 @@ export function useTabCompletion({
     const apply = (session: CompletionSession) => {
         completionRef.current = session
         const value = completionValue(session)
-        if (value !== null) setInput(value)
+
+        if (value !== null) {
+            setInput(value)
+        }
     }
 
     const complete = (): boolean => {
         const active = completionRef.current
+
         if (active) {
             apply(nextCompletion(active))
+
             return true
         }
 
         const start = startCompletion(input, COMMAND_NAMES)
-        if (start.kind === 'none') return false
+
+        if (start.kind === 'none') {
+            return false
+        }
+
         if (start.kind === 'single') {
             setInput(start.value)
+
             return true
         }
 
@@ -53,6 +63,7 @@ export function useTabCompletion({
             <p className="text-muted-foreground">{start.listing.join('  ')}</p>
         )
         apply(start.session)
+
         return true
     }
 

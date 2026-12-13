@@ -24,6 +24,7 @@ test('tables stay wrapped in a focusable scroll region', () => {
             </Tbody>
         </Table>
     )
+
     expect(html).toContain('role="region"')
     expect(html).toContain('<td')
 })
@@ -33,6 +34,7 @@ test('callouts carry their tone and default label', () => {
         'data-callout="note"'
     )
     const warn = renderToStaticMarkup(<Warn label="careful">body</Warn>)
+
     expect(warn).toContain('data-callout="warn"')
     expect(warn).toContain('careful')
 })

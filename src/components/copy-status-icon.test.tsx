@@ -9,6 +9,7 @@ test.each([
     ['failed', 'lucide-x'],
 ] as const)('shows the %s state', (status, icon) => {
     const html = renderToStaticMarkup(<CopyStatusIcon status={status} />)
+
     expect(html).toContain(icon)
     expect(html).toContain('aria-hidden="true"')
 })

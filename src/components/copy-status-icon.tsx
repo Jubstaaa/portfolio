@@ -16,6 +16,7 @@ export function CopyStatusIcon({ status }: CopyStatusIconProps) {
             />
         )
     }
+
     if (status === 'failed') {
         return (
             <X
@@ -25,5 +26,6 @@ export function CopyStatusIcon({ status }: CopyStatusIconProps) {
             />
         )
     }
+
     return <Copy aria-hidden className="size-3.5" strokeWidth={1.75} />
 }

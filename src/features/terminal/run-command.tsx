@@ -16,13 +16,20 @@ export function runCommand(
     registry: Record<string, TerminalCommand> = commands
 ): CommandResult {
     const parsed = parseCommand(raw)
-    if (!parsed) return { kind: 'empty' }
+
+    if (!parsed) {
+        return { kind: 'empty' }
+    }
 
     const command = raw.trim()
     const { args, name } = parsed
-    if (name === 'clear') return { command, kind: 'clear' }
+
+    if (name === 'clear') {
+        return { command, kind: 'clear' }
+    }
 
     const handler = Object.hasOwn(registry, name) ? registry[name] : undefined
+
     if (!handler) {
         return {
             command,
@@ -37,6 +44,7 @@ export function runCommand(
         return { command, kind: 'entry', output: handler.run(args, ctx) }
     } catch (error) {
         console.error(`terminal: '${name}' failed`, error)
+
         return {
             command,
             kind: 'entry',

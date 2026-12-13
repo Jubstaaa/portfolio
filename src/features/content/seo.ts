@@ -133,6 +133,7 @@ export function buildProjectJsonLd(
         url: absoluteUrl(project.path),
         ...(cover ? { image: absoluteUrl(cover.src) } : {}),
     } satisfies Omit<CreativeWork, '@type'>
+
     return project.repo
         ? {
               '@context': 'https://schema.org',

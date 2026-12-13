@@ -7,6 +7,7 @@ describe('buildMetadata', () => {
     test('a website page gets an absolute canonical matching og:url', () => {
         const metadata = buildMetadata({ path: '/blog', title: 'Blog' })
         const canonical = new URL('/blog', site.url).toString()
+
         expect(metadata.alternates?.canonical).toBe(canonical)
         expect(metadata.openGraph).toEqual({
             description: site.description,
@@ -27,6 +28,7 @@ describe('buildMetadata', () => {
             title: 'X',
             type: 'article',
         })
+
         expect(metadata.openGraph).toMatchObject({
             authors: ['a'],
             publishedTime: '2026-01-01',
@@ -41,7 +43,11 @@ describe('buildMetadata', () => {
 describe('buildProjectJsonLd', () => {
     test('a project with a repository is SoftwareSourceCode', () => {
         const withRepo = getAllProjects().find(project => project.repo)
-        if (!withRepo) throw new Error('fixture: no project with a repo')
+
+        if (!withRepo) {
+            throw new Error('fixture: no project with a repo')
+        }
+
         expect(buildProjectJsonLd(withRepo)).toMatchObject({
             '@type': 'SoftwareSourceCode',
             'codeRepository': withRepo.repo,
@@ -50,8 +56,13 @@ describe('buildProjectJsonLd', () => {
 
     test('a project without one stays a CreativeWork', () => {
         const withoutRepo = getAllProjects().find(project => !project.repo)
-        if (!withoutRepo) throw new Error('fixture: no project without a repo')
+
+        if (!withoutRepo) {
+            throw new Error('fixture: no project without a repo')
+        }
+
         const jsonLd = buildProjectJsonLd(withoutRepo)
+
         expect(jsonLd['@type']).toBe('CreativeWork')
         expect(jsonLd).not.toHaveProperty('codeRepository')
     })
@@ -60,7 +71,11 @@ describe('buildProjectJsonLd', () => {
 describe('buildArticleJsonLd', () => {
     test('declares the site language', () => {
         const [post] = getPublishedPosts()
-        if (!post) throw new Error('fixture: no published post')
+
+        if (!post) {
+            throw new Error('fixture: no published post')
+        }
+
         expect(buildArticleJsonLd(post).inLanguage).toBe(site.locale)
     })
 })

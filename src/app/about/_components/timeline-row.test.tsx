@@ -11,6 +11,7 @@ async function cssFor(markup: string): Promise<string> {
     const compiler = await compile(
         '@theme { --breakpoint-md: 48rem; } @tailwind utilities;'
     )
+
     return compiler.build(classes)
 }
 
@@ -20,5 +21,6 @@ test('puts the date range beside the entry on desktop', async () => {
             <TimelineRow dateRange="2024 — present">entry</TimelineRow>
         )
     )
+
     expect(css).toContain('grid-template-columns: 14rem minmax(0,1fr);')
 })

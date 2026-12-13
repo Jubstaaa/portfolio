@@ -33,6 +33,7 @@ export function Anchor({
             </ExternalLink>
         )
     }
+
     return (
         <StyledLink className={className} href={href} {...rest}>
             {children}

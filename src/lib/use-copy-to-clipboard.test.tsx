@@ -5,6 +5,7 @@ import { useCopyToClipboard } from './use-copy-to-clipboard'
 
 function CopyProbe() {
     const { status } = useCopyToClipboard()
+
     return <i data-status={status} />
 }
 

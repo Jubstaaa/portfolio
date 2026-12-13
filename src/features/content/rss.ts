@@ -22,6 +22,7 @@ export function buildRss(): string {
 
     for (const post of posts) {
         const url = absoluteUrl(post.path)
+
         feed.addItem({
             author: [author],
             category: [post.category, ...post.tags].map(name => ({ name })),

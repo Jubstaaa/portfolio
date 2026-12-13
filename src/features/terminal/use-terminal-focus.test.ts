@@ -7,6 +7,7 @@ class FakeElement {
 
     closest(selector: string) {
         const hit = this.matches.some(match => selector.includes(match))
+
         return hit ? this : null
     }
 }

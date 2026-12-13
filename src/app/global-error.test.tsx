@@ -16,6 +16,7 @@ test('renders its own document in the site language and fonts', () => {
     const html = renderToStaticMarkup(
         <GlobalError error={new Error('boom')} retry={() => {}} />
     )
+
     expect(html).toContain(`lang="${site.locale}"`)
     expect(html).toContain('hermit-variable hermit-italic-variable')
 })

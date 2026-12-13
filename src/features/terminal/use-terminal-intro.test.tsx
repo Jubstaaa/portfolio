@@ -6,6 +6,7 @@ import { useTerminalIntro } from './use-terminal-intro'
 
 function IntroProbe() {
     const { playing } = useTerminalIntro()
+
     return <i data-playing={playing} />
 }
 

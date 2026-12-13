@@ -13,11 +13,15 @@ export type CompletionStart =
 
 export function completionValue(session: CompletionSession): null | string {
     const match = session.matches[session.index]
+
     return match === undefined ? null : session.build(match)
 }
 
 export function nextCompletion(session: CompletionSession): CompletionSession {
-    if (session.matches.length === 0) return session
+    if (session.matches.length === 0) {
+        return session
+    }
+
     return {
         ...session,
         index: (session.index + 1) % session.matches.length,
@@ -29,10 +33,14 @@ export function startCompletion(
     commandNames: readonly string[]
 ): CompletionStart {
     const completion = getCompletions(input, commandNames)
-    if (!completion) return { kind: 'none' }
+
+    if (!completion) {
+        return { kind: 'none' }
+    }
 
     const { build, matches } = completion
     const first = matches[0]
+
     if (matches.length === 1 && first !== undefined) {
         return { kind: 'single', value: build(first) }
     }

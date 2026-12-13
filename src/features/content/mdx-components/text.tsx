@@ -52,6 +52,7 @@ export function InlineCode({
 
 export function makeHeading(tag: keyof typeof HEADING_CLASS) {
     const Tag = tag
+
     return function MdxHeading({
         className,
         ...props

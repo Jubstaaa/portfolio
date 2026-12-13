@@ -13,6 +13,7 @@ test('each command starts typing after the characters before it', () => {
 
 test('the output is server-rendered visible and only the command is typed', () => {
     const html = renderToStaticMarkup(<IntroTranscript commands={['ls']} />)
+
     expect(html).not.toMatch(/class="[^"]*\bhidden\b/)
     expect(html).toContain('about')
     expect(html).toMatch(

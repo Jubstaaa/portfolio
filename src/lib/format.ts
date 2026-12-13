@@ -11,10 +11,14 @@ export function formatDate(iso: string): string {
 }
 
 export function formatMonth(value: string | undefined): string {
-    if (!value) return 'present'
+    if (!value) {
+        return 'present'
+    }
+
     if (!isYearMonth(value)) {
         throw new RangeError(`expected YYYY-MM, got "${value}"`)
     }
+
     return monthFormat.format(new Date(`${value}-01T00:00:00Z`)).toLowerCase()
 }
 

@@ -21,7 +21,9 @@ export function Img({
     src,
     width,
 }: ImgProps) {
-    if (typeof src !== 'string') return null
+    if (typeof src !== 'string') {
+        return null
+    }
 
     const priorityProps = dataPriority === 'true' ? LCP_IMAGE_PROPS : {}
     const w = Number(width) || undefined

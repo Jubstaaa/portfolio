@@ -9,10 +9,13 @@ export function historyDown(
     cursor: HistoryCursor,
     history: readonly string[]
 ): null | { cursor: HistoryCursor; value: string } {
-    if (cursor.index === -1) return null
+    if (cursor.index === -1) {
+        return null
+    }
 
     if (cursor.index < history.length - 1) {
         const index = cursor.index + 1
+
         return { cursor: { ...cursor, index }, value: history[index] ?? '' }
     }
 
@@ -24,7 +27,9 @@ export function historyUp(
     history: readonly string[],
     input: string
 ): null | { cursor: HistoryCursor; value: string } {
-    if (history.length === 0) return null
+    if (history.length === 0) {
+        return null
+    }
 
     const next: HistoryCursor =
         cursor.index === -1

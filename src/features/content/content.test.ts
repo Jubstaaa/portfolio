@@ -24,11 +24,13 @@ describe('selectPublished', () => {
             post('secret', '2026-06-01', true),
             post('new', '2026-01-01'),
         ])
+
         expect(result.map(p => p.slug)).toEqual(['new', 'old'])
     })
 
     test('orders posts published on the same day deterministically', () => {
         const sameDay = [post('b', '2025-04-19'), post('a', '2025-04-19')]
+
         expect(selectPublished(sameDay).map(p => p.slug)).toEqual(['a', 'b'])
         expect(selectPublished(sameDay.toReversed()).map(p => p.slug)).toEqual([
             'a',
@@ -38,6 +40,7 @@ describe('selectPublished', () => {
 
     test('leaves its input untouched', () => {
         const input = [post('a', '2025-01-01'), post('b', '2026-01-01')]
+
         selectPublished(input)
         expect(input.map(p => p.slug)).toEqual(['a', 'b'])
     })
@@ -48,6 +51,7 @@ describe('getPostBySlug', () => {
         for (const published of getPublishedPosts()) {
             expect(getPostBySlug(published.slug)).toBe(published)
         }
+
         expect(getPostBySlug('__missing__')).toBeUndefined()
     })
 })
@@ -81,6 +85,7 @@ describe('getAdjacent', () => {
             { slug: 'second' },
             { slug: 'third' },
         ]
+
         expect(
             getAdjacent(ordered, { slug: 'second' }, 'display-order')
         ).toEqual({ next: { slug: 'third' }, prev: { slug: 'first' } })
@@ -105,6 +110,7 @@ describe('byRecency', () => {
             { end: '2022-06', start: '2021-01' },
             { end: '2024-02', start: '2022-07' },
         ]
+
         expect(items.toSorted(byRecency)).toEqual([
             { start: '2023-01' },
             { end: '2024-02', start: '2022-07' },
@@ -150,6 +156,7 @@ describe('selectRelated', () => {
             entry('newer', 'devops', []),
             entry('older', 'devops', []),
         ]
+
         expect(selectRelated(tied, current, 1).map(p => p.slug)).toEqual([
             'newer',
         ])
@@ -164,6 +171,7 @@ test('selectRelated leaves out parts of the same series', () => {
             slug,
             tags: [],
         }) as unknown as Post
+
     expect(selectRelated([part('a'), part('b')], part('a'), 3)).toEqual([])
 })
 

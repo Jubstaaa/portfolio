@@ -13,6 +13,7 @@ function render(error: unknown) {
 
 test('shows the digest of a server error so it can be matched to the logs', () => {
     const error = Object.assign(new Error('boom'), { digest: '4242' })
+
     expect(render(error)).toContain('ref: 4242')
 })
 
@@ -20,6 +21,7 @@ test.each([null, undefined, 'boom', { digest: 'not-an-error' }])(
     'renders for a thrown %p without a reference',
     thrown => {
         const html = render(thrown)
+
         expect(html).toContain('unexpected error')
         expect(html).not.toContain('ref:')
     }

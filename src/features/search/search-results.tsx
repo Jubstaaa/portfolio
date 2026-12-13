@@ -13,7 +13,10 @@ interface SearchResultsProps {
 export function SearchResults({ query }: SearchResultsProps) {
     const { hits, loading } = useSiteSearch(query)
 
-    if (!query.trim()) return <p>usage: search &lt;words&gt;</p>
+    if (!query.trim()) {
+        return <p>usage: search &lt;words&gt;</p>
+    }
+
     if (hits.length === 0) {
         return (
             <p className="text-muted-foreground">
@@ -21,6 +24,7 @@ export function SearchResults({ query }: SearchResultsProps) {
             </p>
         )
     }
+
     return (
         <ul className="space-y-1">
             {hits.map(hit => (

@@ -28,6 +28,7 @@ test('flags only the first body image as the LCP candidate', () => {
         ],
         type: 'root',
     }
+
     markFirstImagePriority(tree)
     expect(first.properties.dataPriority).toBe('true')
     expect(second.properties).not.toHaveProperty('dataPriority')
@@ -35,6 +36,7 @@ test('flags only the first body image as the LCP candidate', () => {
 
 test('leaves a body without images untouched', () => {
     const tree: Root = { children: [], type: 'root' }
+
     markFirstImagePriority(tree)
     expect(tree).toEqual({ children: [], type: 'root' })
 })

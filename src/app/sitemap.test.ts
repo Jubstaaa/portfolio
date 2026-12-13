@@ -10,6 +10,7 @@ test('only dated content carries a last-modified date', () => {
     const posts = new Set(
         getPublishedPosts().map(post => absoluteUrl(post.path))
     )
+
     for (const entry of entries) {
         if (posts.has(entry.url)) {
             expect(entry.lastModified).toBeInstanceOf(Date)
@@ -21,7 +22,12 @@ test('only dated content carries a last-modified date', () => {
 
 test('a post is last modified on its update date, else its publish date', () => {
     const [post] = getPublishedPosts()
-    if (!post) throw new Error('fixture: no published post')
+
+    if (!post) {
+        throw new Error('fixture: no published post')
+    }
+
     const entry = sitemap().find(e => e.url === absoluteUrl(post.path))
+
     expect(entry?.lastModified).toEqual(new Date(post.updated ?? post.date))
 })

@@ -34,21 +34,31 @@ export function getCompletions(
     commandNames: readonly string[]
 ): Completion | null {
     const spaceIndex = input.indexOf(' ')
+
     if (spaceIndex === -1) {
-        if (!input) return null
+        if (!input) {
+            return null
+        }
+
         const prefix = input.toLowerCase()
         const matches = commandNames.filter(name => name.startsWith(prefix))
+
         return matches.length ? { build: match => `${match} `, matches } : null
     }
 
     const name = input.slice(0, spaceIndex).toLowerCase()
     const candidates = ARGUMENT_COMPLETIONS.get(name)
-    if (!candidates) return null
+
+    if (!candidates) {
+        return null
+    }
+
     const prefix = input
         .slice(spaceIndex + 1)
         .trimStart()
         .toLowerCase()
     const matches = candidates.filter(candidate => candidate.startsWith(prefix))
+
     return matches.length
         ? { build: match => `${name} ${match}`, matches }
         : null
@@ -56,9 +66,17 @@ export function getCompletions(
 
 export function parseCommand(raw: string): null | ParsedCommand {
     const trimmed = raw.trim()
-    if (!trimmed) return null
+
+    if (!trimmed) {
+        return null
+    }
+
     const spaceIndex = trimmed.indexOf(' ')
-    if (spaceIndex === -1) return { args: '', name: trimmed.toLowerCase() }
+
+    if (spaceIndex === -1) {
+        return { args: '', name: trimmed.toLowerCase() }
+    }
+
     return {
         args: trimmed.slice(spaceIndex + 1).trim(),
         name: trimmed.slice(0, spaceIndex).toLowerCase(),
@@ -71,5 +89,6 @@ export function resolvePage(arg: string): string | undefined {
             .toLowerCase()
             .replace(/^\.?\//, '')
             .replace(/\/$/, '') || '~'
+
     return PAGES.get(key)
 }

@@ -65,8 +65,10 @@ describe('formatMonth across the year', () => {
             'nov',
             'dec',
         ]
+
         names.forEach((name, index) => {
             const month = String(index + 1).padStart(2, '0')
+
             expect(formatMonth(`2024-${month}`)).toBe(`${name} 2024`)
         })
     })

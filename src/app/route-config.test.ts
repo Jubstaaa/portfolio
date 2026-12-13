@@ -10,6 +10,7 @@ describe.each([
 ])('%s', (_name, load) => {
     test('rejects slugs it did not prerender', async () => {
         const route = await load()
+
         expect(route.dynamicParams).toBe(false)
     })
 })
@@ -19,6 +20,7 @@ describe('prerendered slugs', () => {
         const published = getPublishedPosts().map(post => ({ slug: post.slug }))
         const page = await import('./blog/[slug]/page')
         const og = await import('./blog/[slug]/opengraph-image')
+
         expect(page.generateStaticParams()).toEqual(published)
         expect(og.generateStaticParams()).toEqual(published)
     })
@@ -26,6 +28,7 @@ describe('prerendered slugs', () => {
     test('project routes cover every project', async () => {
         const all = getAllProjects().map(project => ({ slug: project.slug }))
         const page = await import('./projects/[slug]/page')
+
         expect(page.generateStaticParams()).toEqual(all)
     })
 })

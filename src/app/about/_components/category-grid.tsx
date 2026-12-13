@@ -15,6 +15,7 @@ export function CategoryGrid<T extends string>({
 }: CategoryGridProps<T>) {
     const groups = order.flatMap(cat => {
         const items = buckets[cat]
+
         return items?.length
             ? [{ items: items.map(item => item.name), label: label[cat] }]
             : []

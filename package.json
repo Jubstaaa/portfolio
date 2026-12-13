@@ -1,40 +1,46 @@
 {
     "name": "portfolio",
     "version": "0.1.0",
-    "license": "MIT",
+    "private": true,
+    "description": "Personal portfolio and blog.",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/Jubstaaa/portfolio.git"
     },
-    "private": true,
+    "license": "MIT",
     "type": "module",
-    "packageManager": "bun@1.4.5",
-    "engines": {
-        "node": ">=26 <27"
-    },
-    "description": "Personal portfolio and blog.",
     "scripts": {
-        "dev": "velite build && next dev",
+        "audit": "bun audit --audit-level=high",
         "build": "velite build && next build && next-image-export-optimizer && pagefind --site out",
-        "start": "serve out --listen 3000",
-        "lint": "bun run generate && eslint",
-        "lint:fix": "eslint --fix",
-        "generate": "velite build && next typegen",
-        "typecheck": "bun run generate && tsc --noEmit",
-        "test": "vitest run --project unit",
-        "test:smoke": "vitest run --project smoke",
+        "depcruise": "depcruise --config .dependency-cruiser.ts src velite.config.ts next.config.ts e2e scripts",
+        "dev": "velite build && next dev",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "audit": "bun audit --audit-level=high",
-        "knip": "knip",
+        "generate": "velite build && next typegen",
         "jscpd": "jscpd src",
-        "depcruise": "depcruise --config .dependency-cruiser.ts src velite.config.ts next.config.ts e2e scripts",
+        "knip": "knip",
+        "lighthouse": "lhci autorun",
+        "lint": "bun run generate && eslint",
+        "lint:fix": "eslint --fix",
         "optimize:images": "bun scripts/optimize-images.ts",
+        "start": "serve out --listen 3000",
+        "test": "vitest run --project unit",
+        "test:edge": "vitest run --project edge",
+        "test:smoke": "vitest run --project smoke",
+        "typecheck": "bun run generate && tsc --noEmit",
         "velite": "velite build",
         "velite:watch": "velite build --watch",
-        "lighthouse": "lhci autorun",
-        "test:edge": "vitest run --project edge",
         "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
+    },
+    "overrides": {
+        "@babel/core": "^7.29.13",
+        "baseline-browser-mapping": "^2.11.38",
+        "browserslist": "^4.29.6",
+        "fast-uri": "^3.1.9",
+        "js-yaml": "^4.3.2",
+        "sharp": "^0.35.5",
+        "source-map-js": "^1.2.2",
+        "zod": "^4.6.7"
     },
     "dependencies": {
         "@mdx-js/mdx": "^3.1.1",
@@ -57,7 +63,7 @@
         "zustand": "^5.1.0"
     },
     "devDependencies": {
-        "@jubstaa/config": "^4.2.1",
+        "@jubstaa/config": "^5.0.0",
         "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/hast": "^3.0.5",
@@ -77,7 +83,6 @@
         "lefthook": "^2.3.2",
         "pagefind": "1.6.0",
         "prettier": "^3.10.1",
-        "prettier-plugin-tailwindcss": "^0.8.1",
         "rehype-pretty-code": "^0.14.6",
         "rehype-slug": "^6.0.0",
         "remark-gfm": "^4.0.1",
@@ -91,18 +96,12 @@
         "velite": "^0.4.0",
         "vitest": "^5.1.2"
     },
+    "packageManager": "bun@1.4.5",
+    "engines": {
+        "node": ">=26 <27"
+    },
     "trustedDependencies": [
         "lefthook",
         "unrs-resolver"
-    ],
-    "overrides": {
-        "@babel/core": "^7.29.13",
-        "baseline-browser-mapping": "^2.11.38",
-        "browserslist": "^4.29.6",
-        "fast-uri": "^3.1.9",
-        "js-yaml": "^4.3.2",
-        "sharp": "^0.35.5",
-        "source-map-js": "^1.2.2",
-        "zod": "^4.6.7"
-    }
+    ]
 }

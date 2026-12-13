@@ -9,6 +9,7 @@ function InputProbe() {
         navigate: () => undefined,
         skipIntro: () => undefined,
     })
+
     return <input readOnly value={input} />
 }
 

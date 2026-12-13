@@ -13,12 +13,15 @@ import { resolvePage } from './terminal-parser'
 
 function goTo(args: string, ctx: CommandContext): ReactNode {
     const href = resolvePage(args)
+
     if (!href) {
         return (
             <CommandLine>{`cd: no such file or directory: ${args}`}</CommandLine>
         )
     }
+
     ctx.navigate(href)
+
     return null
 }
 
@@ -39,6 +42,7 @@ export const siteCommands: Record<string, TerminalCommand> = {
         description: 'list pages',
         run: args => {
             const showAll = /(?:^|\s)-\w*a/.test(args)
+
             return (
                 <>
                     {showAll ? (

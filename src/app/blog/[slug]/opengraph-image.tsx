@@ -9,7 +9,11 @@ export default async function BlogOgImage({
 }: Pick<PageProps<'/blog/[slug]'>, 'params'>) {
     const { slug } = await params
     const post = getPostBySlug(slug)
-    if (!post) notFound()
+
+    if (!post) {
+        notFound()
+    }
+
     return renderOgImage({
         eyebrow: `${post.category} · ${formatDate(post.date)}`,
         segment: 'blog',

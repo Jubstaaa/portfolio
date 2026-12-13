@@ -43,16 +43,21 @@ export function useTerminalInput({
             glitch,
             navigate,
         })
+
         if (result.kind === 'empty') {
             appendEntry('', null)
+
             return
         }
 
         pushHistory(result.command)
+
         if (result.kind === 'clear') {
             clearTerminal()
+
             return
         }
+
         appendEntry(result.command, result.output)
     }
 
@@ -64,13 +69,17 @@ export function useTerminalInput({
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         skipIntro()
-        if (event.nativeEvent.isComposing) return
+
+        if (event.nativeEvent.isComposing) {
+            return
+        }
 
         if (event.key === 'Enter') {
             event.preventDefault()
             resetCompletion()
             execute(input)
             setInput('')
+
             return
         }
 
@@ -78,16 +87,22 @@ export function useTerminalInput({
             if (complete()) {
                 event.preventDefault()
             }
+
             return
         }
 
         if (event.key === 'ArrowUp') {
-            if (handleArrowUp(event)) resetCompletion()
+            if (handleArrowUp(event)) {
+                resetCompletion()
+            }
+
             return
         }
 
         if (event.key === 'ArrowDown') {
-            if (handleArrowDown(event)) resetCompletion()
+            if (handleArrowDown(event)) {
+                resetCompletion()
+            }
         }
     }
 
