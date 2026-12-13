@@ -9,7 +9,7 @@ flowchart LR
     content[content/*.mdx and *.json] -->|velite, Zod| next[Next.js 16 static export]
     next -->|Docker image, Kamal| nginx
     visitor[Visitor] --> cf[Cloudflare cache] --> tunnel["Cloudflare Tunnel (cloudflared on the host)"] --> proxy[kamal-proxy on 127.0.0.1:3100] --> nginx[nginx image, Kamal]
-    browser[Visitor's browser] --> gt[GlitchTip]
+    browser[Visitor's browser] --> sentry[Sentry EU]
 ```
 
 All content is files in `content/`, validated by Zod in `velite.config.ts` at build time, so a broken entry or a missing image fails the build. The site is a Next.js static export served by an unprivileged nginx image (`nginx.conf`: the security headers, the CSP, the legacy redirects, the OG image type, hashed `/_next/static/` cached for a year and everything else revalidated) behind kamal-proxy on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel (cloudflared on the host). There is no server code.
@@ -19,7 +19,7 @@ All content is files in `content/`, validated by Zod in `velite.config.ts` at bu
 - Images are resized into WebP variants at build time by [next-image-export-optimizer](https://github.com/niels-io/next-image-export-optimizer), so `srcset` works without an image server.
 - Search is [Pagefind](https://pagefind.app): `pagefind --site out` indexes the post and project pages after the build, and the ⌘K dialog and the terminal's `search` command query that static index in the browser. It needs `'wasm-unsafe-eval'` in the CSP and a build, so it is empty under `bun dev`.
 - HTML is cached at the Cloudflare edge until each deploy purges it.
-- Browser errors go to GlitchTip through `@sentry/nextjs` with the privacy options in `src/lib/sentry.ts`. The CSP in `nginx.conf` allows only `https://errors.webgooh.tech/api/` and the Sentry EU ingest origin `https://*.ingest.de.sentry.io`.
+- Browser errors go to Sentry (EU region, project `portfolio`) through `@sentry/nextjs` with the privacy options in `src/lib/sentry.ts`. The CSP in `nginx.conf` allows only the Sentry EU ingest origin `https://*.ingest.de.sentry.io` for them.
 
 ## Getting started
 
