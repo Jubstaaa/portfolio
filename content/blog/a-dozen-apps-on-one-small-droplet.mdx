@@ -78,7 +78,6 @@ The trick is that each container gets a hard memory ceiling:
 | acw (Next.js)  | 512 MB | ~150 MB       |
 | bishy          | 512 MB | ~90 MB        |
 | statbox        | 256 MB | ~70 MB        |
-| webgooh        | 256 MB | ~60 MB        |
 | portfolio      | 256 MB | ~45 MB        |
 | cronicle       | 256 MB | ~45 MB        |
 | standup-mr     | 192 MB | ~45 MB        |
@@ -112,15 +111,15 @@ No `.env` file is edited by hand on the server. Secrets live in Infisical, and a
 
 ## Knowing when something breaks
 
-**Beszel** (`metrics.webgooh.tech`) gives me CPU, memory, disk and per-container stats. The agent talks to the hub over a Unix socket instead of a network port, and the dashboard sits behind Cloudflare Access: Beszel trusts the `Cf-Access-Authenticated-User-Email` header, so login is my Cloudflare identity. Beszel also pings a heartbeat URL, so if the monitoring itself dies, I hear about it.
+**Beszel** gives me CPU, memory, disk and per-container stats. The agent talks to the hub over a Unix socket instead of a network port, and the dashboard sits behind Cloudflare Access: Beszel trusts the `Cf-Access-Authenticated-User-Email` header, so login is my Cloudflare identity. Beszel also pings a heartbeat URL, so if the monitoring itself dies, I hear about it.
 
-**UptimeRobot** checks every public site from outside, and I built [upbeat](https://github.com/Jubstaaa/upbeat), an open-source status page on top of its API, to show the results at `status.webgooh.tech`.
+**UptimeRobot** checks every public site from outside, and I built [upbeat](https://github.com/Jubstaaa/upbeat), an open-source status page on top of its API, to show the results at `status.ilkerbalcilar.com`.
 
 The container healthchecks fill in the gap between the two: a site can be "up" to UptimeRobot while a background worker is stuck.
 
 ## Scheduled jobs: Cronicle
 
-Cron jobs run in **Cronicle** (`cron.webgooh.tech`), which gives me a UI, run history, retries and failure emails instead of a crontab I'd forget about. Two jobs worth mentioning:
+Cron jobs run in **Cronicle**, which gives me a UI, run history, retries and failure emails instead of a crontab I'd forget about. Two jobs worth mentioning:
 
 - **CDN certificate renewal.** Some of my media is served from DigitalOcean Spaces through custom CDN domains behind Cloudflare. DigitalOcean can't issue certificates for those, so a daily job uses `lego` with a Cloudflare DNS challenge, uploads a new certificate to DigitalOcean only when it actually changed, attaches it to the CDN endpoint, cleans up old ones, and then fails loudly if the edge is serving the wrong certificate or one that expires within 14 days.
 - **The nightly backup**, covered in the next section.
