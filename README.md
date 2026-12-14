@@ -19,7 +19,7 @@ All content is files in `content/`, validated by Zod in `velite.config.ts` at bu
 - Images are resized into WebP variants at build time by [next-image-export-optimizer](https://github.com/niels-io/next-image-export-optimizer), so `srcset` works without an image server.
 - Search is [Pagefind](https://pagefind.app): `pagefind --site out` indexes the post and project pages after the build, and the ⌘K dialog and the terminal's `search` command query that static index in the browser. It needs `'wasm-unsafe-eval'` in the CSP and a build, so it is empty under `bun dev`.
 - HTML is cached at the Cloudflare edge until each deploy purges it.
-- Browser errors go to Sentry (EU region, project `portfolio`) through `@sentry/nextjs` with the shared privacy options of `@jubstaa/config/sentry` (`src/lib/sentry.ts`). The CSP in `nginx.conf` allows only the Sentry EU ingest origin `https://*.ingest.de.sentry.io` for them.
+- Browser errors go to Sentry (EU region, project `portfolio`) through `@sentry/nextjs` with the shared privacy options of `@jubstaa/config/sentry` (`src/lib/sentry.ts`). The image build uploads the browser source maps to the release and removes them from the export, so they are not served. The CSP in `nginx.conf` allows only the Sentry EU ingest origin `https://*.ingest.de.sentry.io` for them.
 
 ## Getting started
 
@@ -35,10 +35,11 @@ This installs the dependencies inside the container, builds the content and serv
 
 Locally in `.env.local` (see `.env.example`); in CI from repository variables. Both are inlined at build time.
 
-| Variable                 | Purpose                                                               |
-| ------------------------ | --------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SENTRY_DSN` | Browser error reports; unset, nothing is sent                         |
-| `NEXT_PUBLIC_RELEASE_ID` | The error-tracking release; the image build sets it from `RELEASE_ID` |
+| Variable                 | Purpose                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SENTRY_DSN` | Browser error reports; unset, nothing is sent                                                            |
+| `NEXT_PUBLIC_RELEASE_ID` | The error-tracking release; the image build sets it from `RELEASE_ID`                                    |
+| `SENTRY_AUTH_TOKEN`      | Uploads the source maps to that release during the build; a BuildKit secret in CI, unset uploads nothing |
 
 ## Usage
 

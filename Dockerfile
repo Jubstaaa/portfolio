@@ -25,9 +25,11 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --ignore-scripts
 COPY . ./
 ARG RELEASE_ID=""
-ENV NEXT_PUBLIC_RELEASE_ID=$RELEASE_ID
+ENV NEXT_PUBLIC_RELEASE_ID=$RELEASE_ID \
+    SENTRY_RELEASE=$RELEASE_ID
 ARG NEXT_PUBLIC_SENTRY_DSN=""
-RUN bun run build
+RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
+    bun run build
 
 FROM nginxinc/nginx-unprivileged:1.31-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7 AS runner
 LABEL service=portfolio

@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next'
 
+import { withSentryConfig } from '@sentry/nextjs/config'
+
 const nextConfig: NextConfig = {
     env: {
         nextImageExportOptimizer_exportFolderName: 'optimized-images',
@@ -15,8 +17,13 @@ const nextConfig: NextConfig = {
         loader: 'custom',
     },
     output: 'export',
-    productionBrowserSourceMaps: true,
     transpilePackages: ['next-image-export-optimizer'],
 }
 
-export default nextConfig
+export default withSentryConfig(nextConfig, {
+    org: 'ilkerbalcilar',
+    project: 'portfolio',
+    sourcemaps: { delete: true },
+    suppressOnRouterTransitionStartWarning: true,
+    telemetry: false,
+})
