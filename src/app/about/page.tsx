@@ -11,7 +11,7 @@ import { buildMetadata } from '@/features/content/seo'
 
 export const metadata: Metadata = buildMetadata({
     description:
-        'Software engineer based in Istanbul. Web and mobile apps, backend services, databases and infrastructure, mainly in TypeScript with PHP/Laravel and C#/.NET. Currently studying Software Engineering.',
+        'Software engineer based in Istanbul. Web and mobile apps, backend services, databases and infrastructure, mainly in TypeScript with C#/.NET. Currently studying Software Engineering.',
     keywords: [
         'ilker balcilar',
         'software engineer',
@@ -39,11 +39,11 @@ export default function AboutPage() {
                             five years of experience building products end to
                             end: web and mobile apps, backend services and APIs,
                             databases and the infrastructure they run on. I work
-                            mainly in TypeScript, and also ship in PHP/Laravel
-                            and C#/.NET when the product needs it. At Macellan I
-                            build fintech products: the Box Office web panel,
-                            the JoyPort customer wallet app and the
-                            company&apos;s React component library.
+                            mainly in TypeScript, and also ship in C#/.NET when
+                            the product needs it. At Macellan I build fintech
+                            products: the Box Office web panel, the JoyPort
+                            customer wallet app and the company&apos;s React
+                            component library.
                         </p>
                         <p>
                             I like the infra side too: most of my projects run
