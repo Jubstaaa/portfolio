@@ -8,10 +8,6 @@
         "category": "lang"
     },
     {
-        "name": "Python",
-        "category": "lang"
-    },
-    {
         "name": "C#",
         "category": "lang"
     },
@@ -48,15 +44,11 @@
         "category": "framework"
     },
     {
-        "name": "Electron",
-        "category": "framework"
-    },
-    {
         "name": "Tauri",
         "category": "framework"
     },
     {
-        "name": "Unity",
+        "name": ".NET",
         "category": "framework"
     },
     {
@@ -76,7 +68,19 @@
         "category": "library"
     },
     {
-        "name": "jQuery",
+        "name": "Drizzle",
+        "category": "library"
+    },
+    {
+        "name": "TanStack Query",
+        "category": "library"
+    },
+    {
+        "name": "Zod",
+        "category": "library"
+    },
+    {
+        "name": "BullMQ",
         "category": "library"
     },
     {
@@ -124,6 +128,18 @@
         "category": "tooling"
     },
     {
+        "name": "Storybook",
+        "category": "tooling"
+    },
+    {
+        "name": "Vitest",
+        "category": "tooling"
+    },
+    {
+        "name": "Playwright",
+        "category": "tooling"
+    },
+    {
         "name": "Vercel",
         "category": "infra"
     },
@@ -148,15 +164,31 @@
         "category": "infra"
     },
     {
-        "name": "MySQL",
-        "category": "infra"
-    },
-    {
         "name": "Nginx",
         "category": "infra"
     },
     {
         "name": "Ubuntu",
+        "category": "infra"
+    },
+    {
+        "name": "Docker",
+        "category": "infra"
+    },
+    {
+        "name": "Kamal",
+        "category": "infra"
+    },
+    {
+        "name": "Redis",
+        "category": "infra"
+    },
+    {
+        "name": "Sentry",
+        "category": "infra"
+    },
+    {
+        "name": "Grafana",
         "category": "infra"
     }
 ]

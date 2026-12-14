@@ -36,7 +36,7 @@
         "category": "frontend"
     },
     {
-        "name": "Backend Services (Node.js, Hono, Laravel, .NET)",
+        "name": "Backend Services (Node.js, Hono, .NET)",
         "category": "backend"
     },
     {
@@ -72,7 +72,7 @@
         "category": "other"
     },
     {
-        "name": "Desktop Apps (Tauri, Electron)",
+        "name": "Desktop Apps (Tauri, Rust)",
         "category": "other"
     },
     {
@@ -84,7 +84,7 @@
         "category": "devops"
     },
     {
-        "name": "VPS Deployment (Nginx / Ubuntu)",
+        "name": "VPS Deployment (Docker, Kamal)",
         "category": "devops"
     },
     {
