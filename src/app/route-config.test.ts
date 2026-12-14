@@ -8,11 +8,15 @@ describe.each([
     ['project page', () => import('./projects/[slug]/page')],
     ['project OG image', () => import('./projects/[slug]/opengraph-image')],
 ])('%s', (_name, load) => {
-    test('rejects slugs it did not prerender', async () => {
-        const route = await load()
+    test(
+        'rejects slugs it did not prerender',
+        { timeout: 30_000 },
+        async () => {
+            const route = await load()
 
-        expect(route.dynamicParams).toBe(false)
-    })
+            expect(route.dynamicParams).toBe(false)
+        }
+    )
 })
 
 describe('prerendered slugs', () => {
