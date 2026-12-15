@@ -40,10 +40,17 @@ export default function AboutPage() {
                             end: web and mobile apps, backend services and APIs,
                             databases and the infrastructure they run on. I work
                             mainly in TypeScript, and also ship in C#/.NET when
-                            the product needs it. At Macellan I build fintech
+                            the product needs it. At Macellan I built fintech
                             products: the Box Office web panel, the JoyPort
                             customer wallet app and the company&apos;s React
-                            component library.
+                            component library. I&apos;m now open to new roles:
+                            reach me at{' '}
+                            <a
+                                className="hover:text-accent transition-token underline underline-offset-4"
+                                href={`mailto:${site.email}`}>
+                                {site.email}
+                            </a>
+                            .
                         </p>
                         <p>
                             I like the infra side too: most of my projects run
