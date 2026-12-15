@@ -55,6 +55,7 @@ export default async function BlogDetailPage({
                         category={post.category}
                         date={post.date}
                         readingTime={post.metadata.readingTime}
+                        updated={post.updated}
                     />
                 ),
                 title: post.title,

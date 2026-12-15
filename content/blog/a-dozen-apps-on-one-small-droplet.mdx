@@ -1,9 +1,20 @@
 ---
 title: 'A Dozen Apps on One Small Droplet: My Self-Hosting Setup'
-description: 'How I run a dozen containers and ten static sites on a single 1 vCPU / 2 GB DigitalOcean droplet: Caddy, Docker, GitHub Actions, Infisical, Beszel, Cronicle and nightly backups.'
+description: 'How I run eighteen containers on a single 1 vCPU / 2 GB DigitalOcean droplet: Cloudflare Tunnel, Kamal, a host-wide deploy lock, Infisical, Grafana Cloud, Sentry and restic backups that check themselves.'
 date: 2026-10-19
+updated: 2026-12-15
 category: devops
-tags: [devops, self-hosting, docker, caddy, digitalocean, github-actions, ci-cd]
+tags:
+    [
+        devops,
+        self-hosting,
+        docker,
+        kamal,
+        cloudflare,
+        digitalocean,
+        github-actions,
+        ci-cd,
+    ]
 draft: false
 cover:
     src: /images/blog/a-dozen-apps-on-one-small-droplet/cover.webp
@@ -12,151 +23,180 @@ cover:
 
 # A Dozen Apps on One Small Droplet: My Self-Hosting Setup
 
-Everything I ship lives on one DigitalOcean droplet in Frankfurt: 1 vCPU, 2 GB of RAM, 48 GB of disk. My portfolio, a few client sites, the API behind a mobile app, live demos of my open-source tools, a monitoring dashboard and a cron runner. Twelve containers and ten static sites, and the box has been up for 66 days straight at the time of writing.
+Everything I ship lives on one DigitalOcean droplet in Frankfurt: 1 vCPU, 2 GB of RAM, 48 GB of disk. My portfolio, a few client sites, the development build of the API behind a mobile app, live demos of my open-source tools and a handful of static sites. Eighteen containers in total, using about 18 GB of the disk.
 
-This post walks through the whole setup: how traffic gets in, how apps get deployed, where secrets live, how I know when something breaks, and the small decisions that keep it all fitting in 2 GB.
+The first version of this setup was a pile of compose folders behind Caddy, with a cron runner, a self-hosted metrics dashboard and a backup script. It worked, but too much of it existed only on the server. This post describes what replaced it: how traffic gets in, how apps get deployed, where secrets live, how I find out when something breaks, and how it all still fits in 2 GB.
 
 ## The shape of it
 
 ```text
-visitor ─▶ Cloudflare ─▶ Caddy (host network, :80/:443)
-                           ├─▶ 127.0.0.1:3000  acw         (container)
-                           ├─▶ 127.0.0.1:3002  portfolio   (container)
-                           ├─▶ 127.0.0.1:3014  waqt-api    (container)
-                           ├─▶ ...
-                           └─▶ /srv/<site>     static exports, served by Caddy itself
+visitor ─▶ Cloudflare ─▶ Tunnel (cloudflared on the host, outbound only)
+                           └─▶ kamal-proxy on 127.0.0.1:3100
+                                 ├─▶ portfolio      (nginx, static export)
+                                 ├─▶ statbox        (container)
+                                 ├─▶ hono-telescope (container)
+                                 └─▶ ...
+
+one client domain, DNS not on Cloudflare ─▶ Caddy (:80/:443) ─▶ kamal-proxy
 ```
 
-Three rules hold everything together:
+Four rules hold it together:
 
-1. **One reverse proxy owns ports 80 and 443.** Every app listens on `127.0.0.1` only, so nothing is reachable except through Caddy.
-2. **Every app is one folder in `/opt`** with its own `docker-compose.yml` and `.env`. No shared compose file, no orchestration layer.
-3. **Static sites don't get a container.** A Next.js static export is just files, so Caddy serves it straight from disk and it costs zero RAM.
+1. **Nothing listens publicly except SSH and one Caddy.** Apps sit behind kamal-proxy, which binds `127.0.0.1` only. Cloudflare reaches it through a tunnel that the host dials out to, so the droplet's IP serves nothing for those domains.
+2. **Each app deploys itself from its own repository** with Kamal. The server holds no app config that isn't in git.
+3. **The rest of the server is in git too.** Third-party stacks and the host's own configuration live in one `infra` repository, deployed by CI and checked for drift every morning.
+4. **Every container has a memory cap**, sized from what it actually uses.
 
-## Caddy: the front door
+## The front door: Cloudflare Tunnel and kamal-proxy
 
-Caddy runs in its own compose project on the host network, so it binds 80/443 directly and sees real client addresses. Each site is a short block:
+The old setup had Caddy on ports 80 and 443 with a long allow-list of Cloudflare IP ranges, so the origin would only answer Cloudflare. It worked, but it was a guard I had to get right in every site block, and Caddy's directive ordering made it easy to get wrong.
 
-```caddyfile
-ilkerbalcilar.com {
-	import access_log
-	import cfonly
-	tls /etc/caddy/certs/ilkerbalcilar.com.pem /etc/caddy/certs/ilkerbalcilar.com.key
-	encode gzip zstd
-	import secure_headers
-	reverse_proxy 127.0.0.1:3002
-}
+A Cloudflare Tunnel removes the problem instead of guarding it. `cloudflared` runs on the host and opens an outbound connection to Cloudflare. The tunnel is remotely managed: its ingress rules and DNS records live in Cloudflare, and each hostname forwards to kamal-proxy on `127.0.0.1:3100`. A request to the droplet's IP can't reach an app, because nothing public is listening for it. Origin certificates, the IP allow-list and the `trusted_proxies` setup all went away with it.
+
+kamal-proxy is the router that Kamal installs. Every app on the box uses the same proxy settings:
+
+```yaml
+proxy:
+    host: ilkerbalcilar.com
+    app_port: 8080
+    ssl: false
+    forward_headers: true
+    healthcheck:
+        path: /up
+    run:
+        bind_ips:
+            - 127.0.0.1
+        http_port: 3100
+        https_port: 3143
 ```
 
-The interesting parts are the snippets.
+`ssl: false` is deliberate. TLS ends at Cloudflare's edge, and the hop from `cloudflared` to kamal-proxy never leaves the machine.
 
-**`cfonly`: lock the origin to Cloudflare.** Most of my domains sit behind Cloudflare, but the droplet's IP is still public. Without a guard, anyone can send the right `Host` header straight to the IP and skip the WAF and Access rules. The snippet aborts any request whose source isn't a Cloudflare range (or localhost for health checks):
+**Caddy still has one job.** One client domain keeps its DNS somewhere other than Cloudflare, so the tunnel can't carry it. Caddy terminates TLS for that domain with Let's Encrypt and forwards to the same kamal-proxy. Its config is inline in a compose file in the `infra` repository, and when that domain moves to Cloudflare, the Caddy stack goes away. Until then, the firewall still opens 80 and 443 for it.
 
-```caddyfile
-(cfonly) {
-	@notcf not remote_ip 173.245.48.0/20 103.21.244.0/22 ... 127.0.0.1/8 ::1
-	handle @notcf {
-		abort
-	}
-}
-```
+## Deploys: Kamal from each app's repository
 
-It's wrapped in `handle` rather than a bare `abort` on purpose. Caddy orders directives by a fixed internal priority, not by where they appear in the file. My static sites route with `handle` blocks, and those outranked a top-level `abort`, so the request got served anyway. Putting the guard in its own `handle` puts it in the same mutually exclusive group, where being first wins.
+Every app and static site ships the same way, through shared reusable workflows in my [deploy-actions](https://github.com/Jubstaaa/deploy-actions) repository:
 
-**`trusted_proxies`: get the real visitor IP.** Behind Cloudflare, the socket address is always a Cloudflare edge. Listing Cloudflare's ranges as trusted proxies makes Caddy resolve the real client from `CF-Connecting-IP`, so the access logs (and any per-IP rate limiting) see actual visitors.
+1. **The pull request builds the image.** It's tagged by the content of the files it's built from, pushed to GHCR, scanned with Trivy and given a build provenance attestation.
+2. **Main deploys the image the pull request built.** After CI passes on the merged commit, the deploy job looks up that image, verifies its attestation came from this repository and a commit with the same content, and only then deploys it. Nothing gets rebuilt between review and production.
+3. **Kamal starts the new container next to the old one** and moves kamal-proxy over once the health check passes. A container that never gets healthy is removed, and the old one keeps serving.
 
-**Origin certificates as files.** Cloudflare-proxied domains use Cloudflare origin certificates, one `.pem`/`.key` pair per domain in a mounted `certs/` folder. Adding a domain is a file drop and a `caddy reload`, not a container recreate. The one domain not behind Cloudflare uses Caddy's automatic Let's Encrypt, which is also why it can't import `cfonly`: it would block its own ACME challenge.
+Rollback is a separate workflow that deploys an older commit's image through the same path.
 
-**Logs that don't eat the disk.** Access logs go to a single JSON file that Caddy rotates itself (20 MiB per file, kept for a week), and the container's own stdout is capped with Docker's `json-file` options. Before I added that cap, Caddy's stdout log had quietly grown to 40 MB.
+A few lessons are baked into that pipeline:
 
-## Fitting twelve containers into 2 GB
+**Static sites get a container now.** I used to rsync static exports into a folder that Caddy served. With the tunnel pointing at kamal-proxy, the simpler rule is "everything is a Kamal app". Each static site is an `nginx-unprivileged` image with a 32 MB cap, and they use between 1 and 8 MB each. That's a cost I'm happy to pay for one deploy path, atomic releases and rollbacks by tag.
 
-The trick is that each container gets a hard memory ceiling:
+**Deploy only what changed.** The image tag comes from the files the image is built from, not from the commit. A pull request that only touches a workflow, the README or the Renovate config keeps the same tag, and the deploy stops with "Already deployed" instead of restarting identical bytes.
 
-| Container      | Limit  | Typical usage |
-| -------------- | ------ | ------------- |
-| acw (Next.js)  | 512 MB | ~150 MB       |
-| bishy          | 512 MB | ~90 MB        |
-| statbox        | 256 MB | ~70 MB        |
-| portfolio      | 256 MB | ~45 MB        |
-| cronicle       | 256 MB | ~45 MB        |
-| standup-mr     | 192 MB | ~45 MB        |
-| beszel         | 192 MB | ~20 MB        |
-| hono-telescope | 256 MB | ~16 MB        |
-| waqt-api (Bun) | 128 MB | ~10 MB        |
+**Kamal pulls by tag, so pin the digest yourself.** A tag can be re-pushed between the check and the pull. The deploy action brings a `pre-deploy` hook that fails the release unless the image each host pulled is the exact digest that was verified.
 
-The limits add up to more than the machine has, and that's fine: they aren't reservations, they're blast-radius caps. If one app leaks memory, the kernel kills that container instead of taking the whole box down. A 2 GB swapfile absorbs the occasional spike during image pulls.
+**Apps on one host must deploy one at a time.** Kamal's lock is per app, and a workflow `concurrency` group is per repository. Two apps deploying, pulling and pruning at the same moment on one droplet gave me containerd `failed to Lchown` errors. Now every deploy holds `flock` on one host-wide lock file for its whole run, and so does everything else that pulls, recreates or prunes containers: the stack deploy, the weekly image prune and the secret reloads.
 
-Every service also has a healthcheck. Docker won't restart an unhealthy container on its own, so this isn't self-healing. What it does is surface the "process is alive but the app is wedged" state that `restart: unless-stopped` never catches. One gotcha worth knowing: Next.js standalone binds the container's own hostname, not loopback, so a healthcheck against `127.0.0.1` gets connection refused. The probe has to target `$HOSTNAME`, doubled as `$$HOSTNAME` so Compose doesn't substitute the host's value.
+**Mind the difference between entrypoint and command.** If an image's `ENTRYPOINT` is the app binary, a Kamal `cmd` such as `sh -c 'source env && migrate && start'` is appended to it as arguments. The shell never runs, nothing is sourced, and the app fails at startup on a missing variable. When the start command needs a shell, set the server's `entrypoint` option to `/bin/sh` and start the command at `-c`.
 
-## Deploys: push to main, done
+**SQLite needs a snapshot before a release.** For an app that writes SQLite, Kamal's default failure handling (keep the old container serving) is wrong once the new version may have migrated the database. The deploy snapshots each database before the release, checks the snapshot with `pragma integrity_check`, and if the release fails after its container started, it stops the app, restores the snapshot and rolls back.
 
-Every app follows the same three-job GitHub Actions pipeline:
+## The rest of the server is in git
 
-1. **check**: install with Bun, lint, typecheck.
-2. **build**: build the image with Buildx (GitHub Actions cache on), push it to GHCR tagged `latest` and the commit SHA. The SHA tag is the rollback target.
-3. **deploy**: copy the repo's `docker-compose.yml` to the droplet over SCP, then SSH in and run `docker compose pull && docker compose up -d && docker image prune -f`.
+Things that aren't apps (the tunnel, Caddy, the metrics agent) are plain compose stacks in an `infra` repository. A merge that touches `stacks/` deploys them, under the same host lock. Before anything is deployed, a policy check rejects any service that publishes a port on anything but `127.0.0.1`, runs privileged, lacks `no-new-privileges`, uses an unpinned image, or has no `restart` or `mem_limit`. Exceptions such as host networking for `cloudflared` are one line each in a reviewed file.
 
-Two lessons are baked into that deploy job.
+One gotcha: Compose doesn't count the content of an inline `configs:` entry as a change. I edited a config that lived inline in a compose file, the deploy ran `up -d`, and the old container kept running with the old config. Every config change after that would have been silently ignored. The deploy now compares each compose file with the one on the host and passes `--force-recreate` only to the stacks that differ.
 
-**Ship the compose file with every deploy.** At first the droplet had its own copy of `docker-compose.yml`. The moment someone edits either copy, the two drift, and the drift is silent because the deploy still succeeds against the stale file. Now the repo's copy is the only one that matters.
+The host's own configuration lives in the same repository at its real paths: sshd, fail2ban, UFW, Docker's `daemon.json`, the swap unit, the systemd timers and their scripts. A daily `host-drift` timer compares the server against `main` and fails, which sends me an email, if a file differs, is missing, or sits unlisted in a managed directory. A hand edit on the server or a forgotten install now shows up the next morning.
 
-**GHCR is eventually consistent.** Right after a push, GHCR can take up to a minute to serve the new manifest, by tag or by digest. For the deploys where this bit me, the workflow writes the exact image digest into the droplet's `.env` and the pull retries until that digest is available. That way a deploy can never quietly start the previous image.
+## Fitting eighteen containers into 2 GB
 
-Static sites skip Docker entirely: CI builds the export and rsyncs it into `/opt/proxy/sites/<name>`, and new files are live the moment rsync finishes. Because that rsync runs with `--delete`, the workflow first checks that the export actually exists and isn't empty. Without that guard, a half-failed build would sync an empty folder and wipe the live site.
+Every container gets a hard memory ceiling. This is a snapshot of the main ones:
+
+| Container                      | Limit  | Typical usage |
+| ------------------------------ | ------ | ------------- |
+| client site (Next.js)          | 768 MB | ~260 MB       |
+| API behind a mobile app (dev)  | 384 MB | ~180 MB       |
+| statbox                        | 256 MB | ~100 MB       |
+| standup-mr                     | 192 MB | ~90 MB        |
+| Alloy (metrics and logs agent) | 150 MB | ~115 MB       |
+| cloudflared                    | 128 MB | ~20 MB        |
+| hono-telescope                 | 128 MB | ~20 MB        |
+| kamal-proxy                    | 64 MB  | ~20 MB        |
+| static sites (nginx, each)     | 32 MB  | 1–8 MB        |
+
+The caps add up to about 2.9 GB on a machine with 2 GB, and that's fine. They aren't reservations, they're blast-radius limits: if one app leaks, the kernel deals with that container instead of the whole box. A 2 GB swap file with `vm.swappiness` set to 10 absorbs spikes, so the kernel drops page cache before it swaps apps out.
+
+What I've learned about setting those caps:
+
+- **Size limits from measured peaks, not guesses.** The cgroup's `memory.events` file counts how often a container hit its limit. One client site showed over 1,600 hits at 512 MB, so it moved to 768 MB. Two other apps peaked under 70 MB and dropped from 256 to 128 MB.
+- **`docker stats` includes page cache.** A container at 95% might be holding reclaimable file cache. Check `memory.stat` (`anon` versus `active_file`) before you raise a limit.
+- **Garbage-collected runtimes size their heap from the limit.** A runtime that sees a small cgroup limit picks its own heap ceiling inside it, and a database migration's first-run peak can hit that ceiling while the steady state sits far below. Tune the runtime's GC settings first, then measure the non-reclaimable part plus the hot code pages, and set the limit above that.
+
+Docker's own logs are capped globally in `daemon.json` (`json-file`, 10 MB times three files), so no container's stdout can fill the disk.
 
 ## Secrets: Infisical, rendered to disk
 
-No `.env` file is edited by hand on the server. Secrets live in Infisical, and an `infisical-agent` systemd service renders `/opt/<app>/.env` from the production environment using one template per app. Compose reads the `.env` like any other file, so apps don't know Infisical exists. Rotating a secret means changing it in one place.
+No `.env` file is edited by hand on the server. Secrets live in Infisical, and an `infisical-agent` systemd service renders one file per app from a template, polling every minute. A Kamal app mounts its file read-only at `/run/secrets/app.env` and loads it at start, so neither CI nor the deploy user ever reads it.
+
+When a value changes, the agent runs a small `env-reload` script under the host lock. It sets the file's owner to the uid the container runs as with mode `0400`, and restarts the app's containers if the content actually changed.
+
+One gotcha cost me an afternoon of failed renders. The agent cached its access token on disk, and on every restart it renewed that old token and reset its own clock. Infisical caps a token's whole life at the max TTL from its first login, however often it's renewed, so after 30 days every renew failed with "token has expired" while the agent thought it had a month left. The fix is to make the agent log in fresh on every start instead of renewing a saved token.
 
 ## Knowing when something breaks
 
-**Beszel** gives me CPU, memory, disk and per-container stats. The agent talks to the hub over a Unix socket instead of a network port, and the dashboard sits behind Cloudflare Access: Beszel trusts the `Cf-Access-Authenticated-User-Email` header, so login is my Cloudflare identity. Beszel also pings a heartbeat URL, so if the monitoring itself dies, I hear about it.
+I used to self-host the monitoring too, which meant monitoring the monitoring. Now the box only runs one small agent:
 
-**UptimeRobot** checks every public site from outside, and I built [upbeat](https://github.com/Jubstaaa/upbeat), an open-source status page on top of its API, to show the results at `status.ilkerbalcilar.com`.
+- **Grafana Alloy** sends host metrics, per-container CPU and memory, and every container's logs to Grafana Cloud's free tier. I keep it to about 500 active series by sending only the metrics I chart, against a free limit of 10,000.
+- **Sentry** gets errors from every app, including browser errors from this site.
+- **UptimeRobot** checks every public site from outside, and [upbeat](https://github.com/Jubstaaa/upbeat), an open-source status page I built on its API, shows the results at `status.ilkerbalcilar.com`.
 
-The container healthchecks fill in the gap between the two: a site can be "up" to UptimeRobot while a background worker is stuck.
+Health checks fill the gap between them. kamal-proxy won't route to a container until its health endpoint answers, which catches the "process is alive but the app is wedged" state that a restart policy never sees.
 
-## Scheduled jobs: Cronicle
+## Scheduled jobs: systemd timers, not a cron UI
 
-Cron jobs run in **Cronicle**, which gives me a UI, run history, retries and failure emails instead of a crontab I'd forget about. Two jobs worth mentioning:
+Cron jobs used to run in a self-hosted cron UI. Its config was the kind of state that only existed on the server, and it had its own quirks: its environment variables were only read on first setup. The host jobs are now systemd timers whose units and scripts live in the `infra` repository:
 
-- **CDN certificate renewal.** Some of my media is served from DigitalOcean Spaces through custom CDN domains behind Cloudflare. DigitalOcean can't issue certificates for those, so a daily job uses `lego` with a Cloudflare DNS challenge, uploads a new certificate to DigitalOcean only when it actually changed, attaches it to the CDN endpoint, cleans up old ones, and then fails loudly if the edge is serving the wrong certificate or one that expires within 14 days.
-- **The nightly backup**, covered in the next section.
-- **A personal booking bot** that fills empty days on a language-learning site. Not infrastructure, but a nice example of why a cron runner with logs beats a bare crontab.
+| Timer                 | When            | What                                                                        |
+| --------------------- | --------------- | --------------------------------------------------------------------------- |
+| `restic-backup`       | daily           | SQLite snapshots and `/opt` into restic, then sentinel checks               |
+| `restic-restore-test` | monthly         | `restic check` on a tenth of the data, then a test restore                  |
+| `host-drift`          | daily           | compare the host with `main`                                                |
+| `image-prune`         | weekly          | dangling layers and unused third-party images, never Kamal's rollback image |
+| deploy watcher        | every 5 minutes | dispatch a dev deploy when the registry has a new image                     |
 
-A Cronicle quirk that cost me an evening: the `CRONICLE_*` environment variables are only read on first setup. Once its config exists they're silently ignored, so changing the base URL in compose did nothing for months.
+Every job service has `OnFailure=` pointing at a unit that emails me the status and the last 60 log lines. `Persistent=true` runs a job missed while the host was down at boot.
+
+**Don't trust GitHub's `schedule` trigger for anything time-sensitive.** On my account, an hourly workflow ran about twice a day, and daily workflows started 12 to 17 hours late. A deploy that was supposed to poll every 10 minutes effectively never ran. The fix was to move the polling onto the host: a timer checks the registry every 5 minutes and dispatches the deploy workflow once per new image through the GitHub API. The workflow's own schedule stays only as a fallback.
 
 ## Backups that prove themselves
 
-Every night a Cronicle job backs the droplet up to a private Spaces bucket with `rclone`, and keeps 30 days of archives. A few decisions in that script matter more than the tooling:
+Every night, restic backs up to a DigitalOcean Spaces bucket through restic's native S3 backend. The decisions around it matter more than the tooling:
 
-- **SQLite gets snapshotted, not copied.** A live database has in-flight WAL content, and a plain `cp` can capture a torn file that only reveals itself when you try to restore it. The script uses `sqlite3 .backup` for each database and then runs `PRAGMA integrity_check` on the snapshot, because a corrupt backup is worse than none: it looks like one.
-- **`/opt` is archived with a deny-list, not an allow-list.** I first cherry-picked what to back up, and that silently missed files that exist nowhere else: the `.well-known` app-link documents for a mobile app's deep links, which carry the Apple and Google certificate fingerprints. Now everything under `/opt` goes in, minus what can be regenerated (image caches, the DigitalOcean agent, containerd state).
-- **Sentinel checks.** After building the archive, the script lists it and fails loudly if specific irreplaceable files are missing: the Caddyfile, those app-link documents, an app's `.env`, and the Cloudflare origin certificate keys, which Cloudflare won't hand out a second time.
-- **Trust the remote, not the exit code.** After uploading, it asks Spaces for the object's size and compares it with the local archive before calling the run a success.
+- **SQLite gets snapshotted, not copied.** A plain `cp` of a live database can capture a torn file. The backup takes a `sqlite3 .backup` snapshot of each listed database and checks it with `PRAGMA integrity_check`. It also fails before uploading anything if it finds a `*.db` file under `/opt` that isn't on the list, because the live database files are excluded and an unlisted one would be skipped silently.
+- **Sentinel checks.** After the snapshot, the job lists it and fails if specific irreplaceable files are missing.
+- **The host never prunes, and can't reach the copy.** The host job only adds snapshots. Pruning (30 daily and 12 monthly snapshots) runs in a GitHub workflow with its own key, and a second weekly workflow copies new snapshots into a bucket in another region. That bucket keeps replaced and deleted object versions for 30 days, and the host has no key for it, so a compromised server can't erase every copy of its history.
+- **A monthly restore test.** A timer runs `restic check` reading a tenth of the data, restores the latest databases and an env file into a scratch directory, and verifies them.
+- **Alert on silence, not just failure.** A timer that never fires sends no failure email. Both restic jobs write their last success time to a file that Alloy picks up, and Grafana alerts me if the backup is older than 26 hours or the restore test older than 32 days.
 
-Since Cronicle's own storage lives under `/opt`, the backup also captures every scheduled job, including itself.
+Everything a restore needs is in Infisical, so I can restore with Docker and the Infisical CLI on any machine, even with the droplet gone.
 
 ## Email from a droplet
 
-DigitalOcean blocks outbound ports 25 and 587 on droplets, from the host and from inside containers. Everything on the box that sends mail (Cronicle alerts, app notifications) goes through Brevo's SMTP relay on port 2525, which is open. SPF, DKIM and DMARC all pass.
+DigitalOcean blocks outbound ports 25 and 587 on droplets. The failure emails go through Brevo's SMTP relay on port 2525, which is open, sent with `curl` from the notify unit.
 
 ## The boring security basics
 
-- **UFW** allows only SSH, 80 and 443. App ports never leave `127.0.0.1`.
-- **SSH is key-only**; password authentication is off.
-- **The origin answers only Cloudflare** for every proxied domain, thanks to `cfonly`.
-- **Caddy strips** `Server`, `Via` and `X-Powered-By` from every response, so the stack isn't advertised.
-- **Admin dashboards** (metrics, cron) sit behind Cloudflare Access, not just a login form.
+- **No public app ports.** UFW allows only SSH, plus 80 and 443 for the one Caddy domain. Every app binds to loopback and is reached through the tunnel.
+- **SSH is key-only, and root can't log in.** One admin user uses `sudo`. Agent and TCP forwarding are off, fail2ban watches sshd, and only two users may log in.
+- **Deploys use a dedicated user** with its own restricted keys, one per repository, kept in GitHub environments limited to `main`. Its docker group membership is root-equivalent, and I treat the key that way.
+- **Containers run hardened.** My Kamal apps drop all capabilities and set `no-new-privileges` and a PID limit. Stack images are pinned by digest, and Renovate bumps them.
+- **Workflows pin actions by commit SHA**, and the host key the deploy connects to is pinned, never fetched with `ssh-keyscan` in CI.
 
 ## What I'd tell someone starting out
 
-- **One proxy, localhost-only apps.** It's the single decision that makes everything else simple and safe.
-- **Cap every container's memory.** On a small box, a leak in one app shouldn't be an outage for all of them.
-- **Keep the repo as the source of truth**, including the compose file. Anything that exists only on the server will drift.
-- **Serve static exports from the proxy.** A container for static files is RAM you don't need to spend.
-- **Monitor from inside and outside.** Beszel for the box, UptimeRobot for the user's view.
-- **Make backups verify themselves.** Integrity checks, sentinel files and a remote size check turn "the job exited 0" into "the backup is actually there".
+- **Don't expose the origin at all.** A tunnel to a loopback proxy beats any IP allow-list.
+- **Put everything in git, then check that the server matches.** The repository is the source of truth only if something notices when the server drifts.
+- **One deploy at a time per host.** Per-app locks don't protect a shared machine.
+- **Cap every container's memory, and measure before you change a cap.**
+- **Don't build a schedule on GitHub's cron.** Run timers on the host and let them call into CI.
+- **Make backups verify themselves, and alert when they go quiet.** "The job exited 0" isn't proof that the backup exists.
 
-A managed platform would hide all of this, and for a lot of projects that's the right call. But running it myself is how I learned what those platforms actually do for you, and it costs me one small droplet a month for everything I build.
+A managed platform would hide all of this, and for a lot of projects that's the right call. Running it myself is how I learned what those platforms do for you, and it still costs one small droplet a month for everything I build.
