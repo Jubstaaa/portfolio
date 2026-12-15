@@ -4,12 +4,38 @@ interface PostMetaProps {
     category: string
     date: string
     readingTime: number
+    updated?: string | undefined
 }
 
-export function PostMeta({ category, date, readingTime }: PostMetaProps) {
+export function PostMeta({
+    category,
+    date,
+    readingTime,
+    updated,
+}: PostMetaProps) {
+    const published = formatDate(date)
+    const revised = updated ? formatDate(updated) : undefined
+
     return (
         <>
-            <span className="font-mono tracking-tight">{formatDate(date)}</span>
+            <time className="font-mono tracking-tight" dateTime={published}>
+                {published}
+            </time>
+            {revised && revised !== published ? (
+                <>
+                    <span aria-hidden className="select-none">
+                        ·
+                    </span>
+                    <span>
+                        updated{' '}
+                        <time
+                            className="font-mono tracking-tight"
+                            dateTime={revised}>
+                            {revised}
+                        </time>
+                    </span>
+                </>
+            ) : null}
             <span aria-hidden className="select-none">
                 ·
             </span>
