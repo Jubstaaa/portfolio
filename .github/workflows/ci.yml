@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             build: false
             hadolint-preset: http
@@ -25,14 +25,25 @@ jobs:
         needs: gate
         runs-on: ubuntu-latest
         timeout-minutes: 15
+        permissions:
+            contents: read
+            id-token: write
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - uses: ./.github/actions/setup-bun
+            - name: Read the public build values from Infisical
+              if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+              uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+              with:
+                  method: oidc
+                  identity-id: c62861eb-3863-4872-b18f-5836b2ef6c07
+                  domain: https://eu.infisical.com
+                  project-slug: public-env-bix-s
+                  env-slug: prod
+                  secret-path: /portfolio
             - run: bun run build
-              env:
-                  NEXT_PUBLIC_SENTRY_DSN: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
             - name: Smoke test the static build
               env:
                   SMOKE_BASE_URL: http://127.0.0.1:3000
@@ -71,14 +82,14 @@ jobs:
     lighthouse:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             node-version-file: .node-version
 
     browsers:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             node-version-file: .node-version
             build-script: build
@@ -100,12 +111,15 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             image: ghcr.io/jubstaaa/portfolio
             push: true
+            infisical-identity-id: c62861eb-3863-4872-b18f-5836b2ef6c07
+            infisical-project-slug: public-env-bix-s
+            infisical-secret-path: /portfolio
             build-args: |
-                NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+                NEXT_PUBLIC_SENTRY_DSN
         secrets:
             BUILD_SECRETS: |
                 SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -124,7 +138,7 @@ jobs:
     deploy:
         needs: check
         if: ${{ !cancelled() && github.event_name == 'push' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         permissions:
             contents: read
             packages: write
@@ -137,8 +151,11 @@ jobs:
             ci-result: ${{ needs.check.result }}
             infisical-deploy-identity-id: 752578a6-74bb-48ac-916d-8ff9e2dffb74
             infisical-deploy-project-slug: droplet-deploy-ci-ow-oz
+            infisical-identity-id: c62861eb-3863-4872-b18f-5836b2ef6c07
+            infisical-project-slug: public-env-bix-s
+            infisical-secret-path: /portfolio
             build-args: |
-                NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+                NEXT_PUBLIC_SENTRY_DSN
             cloudflare-zone-id: 4c77b2bc9b04bdc49ba9d423ec4f1d42
             cloudflare-purge-hosts: ilkerbalcilar.com
         secrets:
@@ -167,7 +184,7 @@ jobs:
         if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             base-urls: https://ilkerbalcilar.com
             wait-for-url: 60
