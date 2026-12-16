@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         with:
             build: false
             hadolint-preset: http
@@ -71,14 +71,14 @@ jobs:
     lighthouse:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         with:
             node-version-file: .node-version
 
     browsers:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         with:
             node-version-file: .node-version
             build-script: build
@@ -100,7 +100,7 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         with:
             image: ghcr.io/jubstaaa/portfolio
             push: true
@@ -124,7 +124,7 @@ jobs:
     deploy:
         needs: check
         if: ${{ !cancelled() && github.event_name == 'push' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         permissions:
             contents: read
             packages: write
@@ -135,13 +135,13 @@ jobs:
             image: ghcr.io/jubstaaa/portfolio
             url: https://ilkerbalcilar.com
             ci-result: ${{ needs.check.result }}
+            infisical-deploy-identity-id: 752578a6-74bb-48ac-916d-8ff9e2dffb74
+            infisical-deploy-project-slug: droplet-deploy-ci-ow-oz
             build-args: |
                 NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
             cloudflare-zone-id: 4c77b2bc9b04bdc49ba9d423ec4f1d42
             cloudflare-purge-hosts: ilkerbalcilar.com
         secrets:
-            DO_HOST: ${{ secrets.DO_HOST }}
-            DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
             KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
             CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
             BUILD_SECRETS: |
@@ -167,7 +167,7 @@ jobs:
         if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         with:
             base-urls: https://ilkerbalcilar.com
             wait-for-url: 60
