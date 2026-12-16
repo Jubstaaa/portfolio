@@ -33,7 +33,7 @@ This installs the dependencies inside the container, builds the content and serv
 
 ### Environment
 
-Locally in `.env.local` (see `.env.example`); in CI from repository variables. Both are inlined at build time.
+Locally in `.env.local` (see `.env.example`); in CI from the folder `/portfolio` of the Infisical project `public-env`. Both are inlined at build time.
 
 | Variable                 | Purpose                                                                                                  |
 | ------------------------ | -------------------------------------------------------------------------------------------------------- |
