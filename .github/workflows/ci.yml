@@ -160,7 +160,6 @@ jobs:
             cloudflare-purge-hosts: ilkerbalcilar.com
         secrets:
             KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
-            CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
             BUILD_SECRETS: |
                 SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
 
