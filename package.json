@@ -33,7 +33,7 @@
         "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
     },
     "overrides": {
-        "@babel/core": "^7.29.13",
+        "@babel/core": "^8.0.0",
         "baseline-browser-mapping": "^2.11.38",
         "browserslist": "^4.29.6",
         "fast-uri": "^3.1.9",
