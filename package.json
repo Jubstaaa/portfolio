@@ -64,7 +64,7 @@
     },
     "devDependencies": {
         "@jubstaa/config": "^5.4.0",
-        "@lhci/cli": "0.16.1",
+        "@lhci/cli": "0.18.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/hast": "^3.0.5",
         "@types/mdx": "^2.0.14",
