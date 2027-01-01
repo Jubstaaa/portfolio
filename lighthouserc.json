@@ -3,11 +3,10 @@
         "extends": "./node_modules/@jubstaa/config/lighthouse.json",
         "assert": {},
         "collect": {
-            "staticDistDir": "out",
             "url": [
-                "http://localhost/",
-                "http://localhost/projects.html",
-                "http://localhost/blog/a-dozen-apps-on-one-small-droplet.html"
+                "https://ilkerbalcilar.com/",
+                "https://ilkerbalcilar.com/projects",
+                "https://ilkerbalcilar.com/blog/a-dozen-apps-on-one-small-droplet"
             ]
         }
     }
