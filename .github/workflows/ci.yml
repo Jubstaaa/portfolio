@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             build: false
             hadolint-preset: http
@@ -81,7 +81,7 @@ jobs:
     browsers:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             node-version-file: .node-version
             build-script: build
@@ -103,7 +103,7 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             image: ghcr.io/jubstaaa/portfolio
             push: true
@@ -130,7 +130,7 @@ jobs:
     deploy:
         needs: check
         if: ${{ !cancelled() && github.event_name == 'push' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         permissions:
             contents: read
             packages: write
@@ -175,7 +175,7 @@ jobs:
         if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
         with:
             base-urls: https://ilkerbalcilar.com
             wait-for-url: 60
