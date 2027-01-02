@@ -32,7 +32,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - uses: ./.github/actions/setup-bun
+            - uses: Jubstaaa/deploy-actions/setup-runtime@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
             - name: Read the public build values from Infisical
               if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
               uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
@@ -164,7 +164,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - uses: ./.github/actions/setup-bun
+            - uses: Jubstaaa/deploy-actions/setup-runtime@be327071b260208ac5b3a3db4d747dfda4cbb86c # v8.11.0
             - name: Check the headers and redirects the site sends through the edge
               env:
                   SMOKE_BASE_URL: https://ilkerbalcilar.com
